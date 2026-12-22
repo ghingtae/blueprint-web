@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Markdown, { type Components } from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
@@ -54,10 +55,11 @@ function bookAnchors(sections: Page["sections"]) {
   };
 }
 
-export function Article({ page }: { page: Page }) {
+/** 읽는 절이 바뀔 때마다 다시 그리면 표와 코드의 초점과 가로 스크롤이 풀린다. 글이 바뀔 때만 그린다. */
+export const Article = memo(function Article({ page }: { page: Page }) {
   return (
     <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug, bookAnchors(page.sections)]} components={components(page.slug)}>
       {page.markdown}
     </Markdown>
   );
-}
+});

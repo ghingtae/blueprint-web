@@ -33,10 +33,10 @@ function bookSlugger() {
   };
 }
 
-/** 첫 절 앞의 글은 글 제목을 단 절로 담는다. pageTitle 은 markdown 에서 뗀 큰 제목이다. */
-export function parseSections(markdown: string, pageTitle: string, hadHeading: boolean): Section[] {
+/** 첫 절 앞의 글은 글 제목을 단 절로 담는다. pageTitle 은 원래 책에서 첫 절 주소를 차지하는 큰 제목이다. */
+export function parseSections(markdown: string, pageTitle: string): Section[] {
   const bookId = bookSlugger();
-  if (hadHeading) bookId(pageTitle);
+  bookId(pageTitle);
   const slugger = new GithubSlugger();
   const sections: Section[] = [];
   let body: string[] = [];
@@ -97,6 +97,6 @@ export function parsePage(slug: string, raw: string, rulesToml: string): Page {
     byline: [field("author"), field("date")].filter(Boolean).join(" · "),
     abstract: field("abstract"),
     markdown,
-    sections: parseSections(markdown, heading ? plain(heading[1] ?? "") : title, heading !== null),
+    sections: parseSections(markdown, heading ? plain(heading[1] ?? "") : title),
   };
 }

@@ -58,7 +58,10 @@ function untilWall(points: Point[], from: Room, to: Room): Point[] {
     const a = points[i - 1] as Point;
     const b = points[i] as Point;
     const crossings = walls
-      .flatMap(({ x, y, w, h }) => (a.y === b.y ? [x, x + w].map((wall) => ({ x: wall, y: a.y })) : [y, y + h].map((wall) => ({ x: a.x, y: wall }))))
+      .flatMap(({ x, y, w, h }) => {
+        if (a.y === b.y) return a.y >= y && a.y <= y + h ? [x, x + w].map((wall) => ({ x: wall, y: a.y })) : [];
+        return a.x >= x && a.x <= x + w ? [y, y + h].map((wall) => ({ x: a.x, y: wall })) : [];
+      })
       .filter((p) => (p.x - a.x) * (p.x - b.x) <= 0 && (p.y - a.y) * (p.y - b.y) <= 0)
       .sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y));
     if (crossings[0]) return [...points.slice(0, i), crossings[0]];

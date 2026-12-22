@@ -18,7 +18,7 @@ export const PLACE_TEXT: Record<Place, { folder: string; role: string }> = {
   infrastructure: { folder: "infrastructure", role: "조립. 어느 약속에 어느 구현을 끼울지 정한다." },
   app: { folder: "app", role: "실행 시작점. 여러 업무를 한데 모은다." },
   sharedUi: { folder: "shared/ui", role: "여러 화면이 함께 쓰는 디자인 부품." },
-  core: { folder: "core", role: "모두가 쓰는 기본 타입." },
+  core: { folder: "core", role: "모두가 쓰는 기본 타입(types)과 공통 절차(platform)." },
   otherContext: { folder: "다른 업무", role: "결제처럼 따로 나뉜 업무. 서로의 코드를 직접 쓰지 않는다." },
 };
 
@@ -28,8 +28,8 @@ export function judgementLabel(judgement: Judgement): string {
       return "여기";
     case "allowed":
       return "쓸 수 있음";
-    case "portOnly":
-      return "약속(포트)만";
+    case "partly":
+      return judgement.only === "port" ? "약속(포트)만" : "기본 타입만";
     case "blocked":
       return `막힘 ${judgement.rule}`;
   }

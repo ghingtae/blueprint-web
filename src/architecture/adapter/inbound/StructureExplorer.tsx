@@ -25,7 +25,13 @@ function Verdict({ from, to, rules, onEnter }: { from: Place; to: Place | null; 
             <strong>고치는 법</strong> {rule.fix}
           </p>
         )}
-        {judgement.kind === "portOnly" && <p>단, 약속(포트, 저장소)만 가져옵니다. 유스케이스를 가져오면 A06 위반입니다.</p>}
+        {judgement.kind === "partly" && (
+          <p>
+            {judgement.only === "port"
+              ? "단, 약속(포트, 저장소)만 가져옵니다. 유스케이스를 가져오면 A06 위반입니다."
+              : "단, 기본 타입(core/types)만 가져옵니다. 공통 절차(core/platform)를 가져오면 A03 위반입니다."}
+          </p>
+        )}
         {judgement.kind === "allowed" && <p>{PLACE_TEXT[to].role}</p>}
       </div>
       {to !== "otherContext" && (

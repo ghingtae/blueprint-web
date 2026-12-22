@@ -1,6 +1,6 @@
 export type Destination = { y: number } | { id: string };
 
-const GIVE_UP = 5_000;
+const GIVE_UP = 60_000;
 const SETTLED = 1_000;
 const USER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
 

@@ -61,6 +61,10 @@ describe("책", () => {
   it("원래 책의 절 주소로도 같은 절을 찾는다", async () => {
     const page = await handbook.readPage("languages/rust");
     expect(page?.sections.find((section) => section.bookId === "_2")?.title).toBe("폴더");
+    for (const slug of ["methodology/00-prologue", "methodology/01-clean-architecture", "methodology/04-design-system"]) {
+      const article = await handbook.readPage(slug);
+      expect(article?.sections.find((section) => section.bookId === "_2")?.title, slug).toBe("참고문헌");
+    }
   });
 
   it.each([

@@ -26,6 +26,8 @@ export function App() {
     const open = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        // 차례 서랍 위에서 찾으면 서랍은 닫는다. 고른 절을 가리지 않게 한다.
+        document.querySelector<HTMLDialogElement>("dialog[open]:not(.search)")?.close();
         setSearching(true);
       }
     };
@@ -35,6 +37,7 @@ export function App() {
 
   return (
     <>
+      <span id="start" tabIndex={-1} />
       <a className="skip" href="#main">
         본문으로 건너뛰기
       </a>

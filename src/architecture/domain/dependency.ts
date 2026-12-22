@@ -5,7 +5,7 @@ export type RuleId = "A03" | "A04" | "A05" | "A07";
 export type Judgement =
   | { kind: "same" }
   | { kind: "allowed" }
-  | { kind: "portOnly" }
+  | { kind: "partly"; only: "port" | "types" }
   | { kind: "blocked"; rule: RuleId };
 
 const INWARD: Record<Layer, readonly Layer[]> = {
@@ -26,12 +26,12 @@ export function judge(from: Place, to: Place): Judgement {
   if (to === "app") return blocked("A07");
   if (from === "core") return blocked("A07");
   if (from === "sharedUi") return to === "core" ? allowed : blocked("A07");
-  if (to === "core") return allowed;
+  if (to === "core") return from === "domain" ? { kind: "partly", only: "types" } : allowed;
   if (to === "sharedUi") return from === "inbound" ? allowed : blocked("A07");
   if (from === "otherContext" || to === "otherContext") return blocked("A04");
   if (!isLayer(from) || !isLayer(to)) return allowed;
   if ((from === "inbound" && to === "outbound") || (from === "outbound" && to === "inbound")) return blocked("A05");
   if (!INWARD[from].includes(to)) return blocked("A03");
-  if (from === "outbound" && to === "application") return { kind: "portOnly" };
+  if (from === "outbound" && to === "application") return { kind: "partly", only: "port" };
   return allowed;
 }

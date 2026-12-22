@@ -15,4 +15,8 @@ describe("의존 판정은 bcode 검사기와 같다", () => {
       });
     }
   }
+
+  it("domain 은 core 의 기본 타입만 쓴다. core/platform 은 A03 이다", () => {
+    expect(judge("domain", "core")).toEqual({ kind: "partly", only: "types" });
+  });
 });

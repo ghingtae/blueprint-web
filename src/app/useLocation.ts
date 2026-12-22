@@ -8,6 +8,7 @@ import { decodePath } from "@/handbook/adapter/inbound/links";
 const STORAGE = "blueprint:positions";
 const positions = new Map<string, number>(JSON.parse(readTab(STORAGE) ?? "[]"));
 let entry = "";
+let shown = location.pathname;
 
 const newKey = () => `${Date.now()}-${Math.random()}`;
 const keyOf = (state: unknown) => (typeof state === "object" && state !== null && "key" in state ? String(state.key) : null);
@@ -18,19 +19,28 @@ function destination(key: string | null): Destination {
   return location.hash ? { id: decodePath(location.hash.slice(1)) } : { y: 0 };
 }
 
+/** 새 화면은 처음부터 읽는다. 키보드의 다음 Tab 이 앞 화면의 링크가 아니라 맨 위에서 시작하게 한다. */
+const focusStart = () => document.getElementById("start")?.focus({ preventScroll: true });
+
 /** 같은 사이트의 링크는 새로고침 없이 연다. */
 export function useLocation() {
   const [pathname, setPathname] = useState(location.pathname);
+
+  // 앞의 글에도 같은 id 가 있을 수 있다. 목적지를 찾기 전에 화면부터 바꾼다.
+  const show = useCallback((next: string) => {
+    shown = next;
+    flushSync(() => setPathname(next));
+  }, []);
 
   const go = useCallback((path: string) => {
     const target = new URL(path, location.href);
     positions.set(entry, scrollY);
     entry = newKey();
     history.pushState({ key: entry }, "", target);
-    // 앞의 글에도 같은 id 가 있을 수 있다. 화면을 먼저 바꾸고 목적지를 찾는다.
-    flushSync(() => setPathname(target.pathname));
+    show(target.pathname);
+    if (!target.hash) focusStart();
     scrollToDestination(destination(null));
-  }, []);
+  }, [show]);
 
   useEffect(() => {
     history.scrollRestoration = "manual";
@@ -45,7 +55,9 @@ export function useLocation() {
     // popstate 때는 이미 주소가 바뀌었으므로, 떠나기 전 자리는 스크롤할 때마다 적어 둔다.
     const scrolled = () => positions.set(entry, scrollY);
     const back = (event: PopStateEvent) => {
-      flushSync(() => setPathname(location.pathname));
+      const moved = shown !== location.pathname;
+      show(location.pathname);
+      if (moved) focusStart();
       arrive(event.state);
     };
     const save = () => {
@@ -68,7 +80,7 @@ export function useLocation() {
       removeEventListener("pagehide", save);
       document.removeEventListener("click", click);
     };
-  }, [go]);
+  }, [go, show]);
 
   return { pathname, go };
 }
