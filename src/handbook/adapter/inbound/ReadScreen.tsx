@@ -34,8 +34,6 @@ function PageView({ page }: { page: Page }) {
 
   useEffect(() => {
     document.title = `${page.title} · blueprint`;
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (id) document.getElementById(id)?.scrollIntoView();
   }, [page]);
 
   return (
@@ -56,7 +54,7 @@ function PageView({ page }: { page: Page }) {
           )}
         </header>
         <article>
-          <Article slug={page.slug} markdown={page.markdown} />
+          <Article page={page} />
         </article>
         <nav className="neighbors" aria-label="이전과 다음 글">
           {previous && (
@@ -95,7 +93,7 @@ export function ReadScreen({ handbook, slug }: { handbook: Handbook; slug: strin
       <nav className="contents" aria-label="책 차례">
         <Contents slug={slug} />
       </nav>
-      <details className="contents-small">
+      <details className="contents-small" key={`contents:${slug}`}>
         <summary>책 차례</summary>
         <Contents slug={slug} />
       </details>

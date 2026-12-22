@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { HomeScreen } from "@/app/HomeScreen";
 import { ICONS } from "@/app/icons";
+import { ScreenBoundary } from "@/app/ScreenBoundary";
 import { SiteFooter } from "@/app/SiteFooter";
 import { SiteHeader } from "@/app/SiteHeader";
 import { useFavicon } from "@/app/useFavicon";
@@ -41,9 +42,11 @@ export function App() {
       {slug === null ? (
         <HomeScreen />
       ) : (
-        <Suspense fallback={<main id="main" />}>
-          <ReadScreen handbook={handbook} slug={slug} />
-        </Suspense>
+        <ScreenBoundary>
+          <Suspense fallback={<main className="page" id="main" />}>
+            <ReadScreen handbook={handbook} slug={slug} />
+          </Suspense>
+        </ScreenBoundary>
       )}
       <SiteFooter afterPaper={slug !== null} />
       {searching && (

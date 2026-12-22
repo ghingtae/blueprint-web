@@ -13,14 +13,39 @@ function plain(markdown: string): string {
     .trim();
 }
 
-export function parseSections(markdown: string): Section[] {
+/** MkDocs(python-markdown)가 절 주소를 짓는 방법. 한글은 버리고, 남은 것이 없거나 겹치면 번호를 붙인다. */
+function bookSlugger() {
+  const used = new Set<string>();
+  return (title: string) => {
+    let id = title
+      .normalize("NFKD")
+      .replaceAll(/[^\x00-\x7f]/g, "")
+      .replaceAll(/[^\w\s-]/g, "")
+      .trim()
+      .toLowerCase()
+      .replaceAll(/[-\s]+/g, "-");
+    while (!id || used.has(id)) {
+      const numbered = /^(.*)_(\d+)$/.exec(id);
+      id = numbered ? `${numbered[1]}_${Number(numbered[2]) + 1}` : `${id}_1`;
+    }
+    used.add(id);
+    return id;
+  };
+}
+
+/** 첫 절 앞의 글은 글 제목을 단 절로 담는다. pageTitle 은 markdown 에서 뗀 큰 제목이다. */
+export function parseSections(markdown: string, pageTitle: string, hadHeading: boolean): Section[] {
+  const bookId = bookSlugger();
+  if (hadHeading) bookId(pageTitle);
   const slugger = new GithubSlugger();
   const sections: Section[] = [];
   let body: string[] = [];
   let fenced = false;
   const close = () => {
+    const text = plain(body.join(" "));
     const last = sections.at(-1);
-    if (last) last.text = plain(body.join(" "));
+    if (last) last.text = text;
+    else if (text) sections.push({ id: "", bookId: "", level: 1, title: pageTitle, text });
     body = [];
   };
   for (const line of markdown.split("\n")) {
@@ -29,7 +54,7 @@ export function parseSections(markdown: string): Section[] {
     if (heading) {
       close();
       const title = plain(heading[2] ?? "");
-      sections.push({ id: slugger.slug(title), level: heading[1]?.length ?? 1, title, text: "" });
+      sections.push({ id: slugger.slug(title), bookId: bookId(title), level: heading[1]?.length ?? 1, title, text: "" });
     } else if (!/^\s*(```|\|?[-:| ]+\|?$)/.test(line)) {
       body.push(line);
     }
@@ -64,13 +89,14 @@ export function parsePage(slug: string, raw: string, rulesToml: string): Page {
   if (markdown.includes(RULES_MARK)) markdown = markdown.replace(RULES_MARK, () => rulesMarkdown(rulesToml));
   const heading = /^\s*# (.+)\n/.exec(markdown);
   if (heading) markdown = markdown.slice(heading[0].length);
+  const title = field("title") || plain(heading?.[1] ?? slug);
   return {
     slug,
-    title: field("title") || plain(heading?.[1] ?? slug),
+    title,
     subtitle: field("subtitle"),
     byline: [field("author"), field("date")].filter(Boolean).join(" · "),
     abstract: field("abstract"),
     markdown,
-    sections: parseSections(markdown),
+    sections: parseSections(markdown, heading ? plain(heading[1] ?? "") : title, heading !== null),
   };
 }

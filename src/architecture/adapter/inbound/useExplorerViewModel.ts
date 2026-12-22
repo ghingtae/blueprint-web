@@ -27,7 +27,8 @@ export function useExplorerViewModel(loadExplorer: LoadExplorer) {
   }, [language, loadExplorer]);
 
   return {
-    language,
+    // 새 언어를 읽는 동안은 화면에 있는 언어를 가리킨다.
+    language: state.status === "ready" ? state.explorer.structure.language : language,
     from,
     to,
     state,

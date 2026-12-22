@@ -2,7 +2,8 @@ export type PageLink = { slug: string; title: string };
 export type GroupKey = "methodology" | "languages" | "bcode";
 export type PageGroup = { key: GroupKey; title: string; pages: PageLink[] };
 
-export type Section = { id: string; level: number; title: string; text: string };
+/** bookId 는 원래 책(MkDocs)의 절 주소다. 글 안의 링크와 예전에 나눈 주소가 이것을 쓴다. */
+export type Section = { id: string; bookId: string; level: number; title: string; text: string };
 
 export type Page = {
   slug: string;

@@ -19,6 +19,7 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
     handbook.search(query).then(
       (found) => {
         if (!current) return;
+        setFailure("");
         setHits(found);
         setChosen(0);
       },
@@ -28,6 +29,10 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
       current = false;
     };
   }, [handbook, query]);
+
+  useEffect(() => {
+    document.getElementById(`hit-${chosen}`)?.scrollIntoView({ block: "nearest" });
+  }, [chosen, hits]);
 
   function move(event: KeyboardEvent) {
     if (event.nativeEvent.isComposing) return;
@@ -46,15 +51,25 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
         autoFocus
         placeholder="포트, 유스케이스, A03"
         aria-label="검색어"
+        role="combobox"
+        aria-expanded={hits.length > 0}
         aria-controls="search-hits"
+        aria-activedescendant={hits[chosen] ? `hit-${chosen}` : undefined}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={move}
       />
-      <ul id="search-hits">
+      <ul id="search-hits" role="listbox" aria-label="찾은 절">
         {hits.map((hit, index) => (
-          <li key={`${hit.slug}#${hit.sectionId}`}>
-            <a href={pagePath(hit.slug, hit.sectionId)} data-chosen={index === chosen || undefined} onClick={onClose}>
+          <li key={`${hit.slug}#${hit.sectionId}`} role="presentation">
+            <a
+              id={`hit-${index}`}
+              role="option"
+              aria-selected={index === chosen}
+              href={pagePath(hit.slug, hit.sectionId)}
+              data-chosen={index === chosen || undefined}
+              onClick={onClose}
+            >
               <strong>{hit.sectionTitle}</strong>
               <span>{hit.pageTitle}</span>
               <small>{hit.excerpt}</small>

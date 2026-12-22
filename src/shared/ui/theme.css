@@ -335,11 +335,6 @@ kbd {
   fill: color-mix(in srgb, var(--sheet), var(--chalk) 12%);
 }
 
-.room:focus-visible .floor {
-  stroke: var(--vermilion);
-  stroke-width: 4;
-}
-
 .room text {
   fill: var(--line);
   font: 400 13px var(--sans);
@@ -393,6 +388,13 @@ kbd {
 .room-blocked[data-pointed] .floor {
   fill: var(--sheet);
   stroke: var(--vermilion);
+}
+
+/* 고른 방의 테두리와 헷갈리지 않게 점선으로 두른다. 어떤 상태의 방에서도 보여야 하므로 맨 뒤에 둔다. */
+.room.room:focus-visible .floor {
+  stroke: var(--vermilion);
+  stroke-dasharray: 12 6;
+  stroke-width: 5;
 }
 
 .route {
@@ -906,6 +908,33 @@ kbd {
   background: var(--link);
 }
 
+/* 글을 여는 동안 아래 화면이 올라왔다 내려가지 않게 한 화면을 채운다. */
+.page,
+.failed {
+  min-height: 100dvh;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.failed {
+  max-width: 43rem;
+  margin-inline: auto;
+  padding: 4rem var(--edge);
+}
+
+.failed p {
+  margin-top: 1rem;
+}
+
+.failed button {
+  margin-right: 1rem;
+  padding: 0.6rem 1.2rem;
+  background: var(--azure);
+  color: var(--on-color);
+}
+
 .page {
   min-width: 0;
   padding: 3rem 0 5rem;
@@ -1205,6 +1234,11 @@ th {
   padding: 0.7rem 1.25rem;
   color: var(--text);
   text-decoration: none;
+}
+
+/* 위로 옮길 때 고른 줄이 입력창에 가리지 않게 한다. */
+.search li a {
+  scroll-margin-top: 4.5rem;
 }
 
 .search li strong {

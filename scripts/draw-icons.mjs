@@ -2,6 +2,7 @@
 // 색마다 두 장이다. <색>.svg 는 원 안의 큐브, <색>-bare.svg 는 원 없이 꽉 찬 큐브다.
 // 색은 theme.css 의 --azure, --vermilion, --on-color 를 읽는다. 검은색은 어두운 바탕(--sheet)과 같다.
 // 사용법: node scripts/draw-icons.mjs
+// HTML 에 적는 PNG 는 맥에서 만든다: sips -s format png -z 128 128 src/app/icons/<색>.svg --out public/icons/<색>-cube.png
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const theme = readFileSync("src/shared/ui/theme.css", "utf8");
@@ -10,7 +11,8 @@ const BLACK = "#131a26";
 const COLORS = {
   blue: { circle: color("azure"), cube: color("on-color"), bare: color("azure") },
   orange: { circle: color("vermilion"), cube: "#ffffff", bare: color("vermilion") },
-  black: { circle: BLACK, cube: "#ffffff", bare: BLACK, bareOnDark: "#ffffff" },
+  // 시크릿 창은 밝은 모드에서도 탭 줄이 어둡고, 페이지는 그것을 알 수 없다. 검은색은 밝은 테두리와 흰 칸으로 어디서나 보이게 한다.
+  black: { circle: BLACK, cube: "#ffffff", bare: BLACK, ring: "#cfd5dc", faces: "#ffffff" },
 };
 
 const CELLS = 2;
@@ -28,9 +30,11 @@ const FACES = [(a, b) => [-1, a, b], (a, b) => [a, 1, b], (a, b) => [a, b, 1]];
 const EDGES = [-1, 1];
 const SEAMS = Array.from({ length: CELLS - 1 }, (_, i) => -1 + (2 * (i + 1)) / CELLS);
 
+const pointAt = (reach) => (p) => project(p).map((v) => (32 + (v * reach) / farthest).toFixed(2)).join(" ");
+
 /** reach 는 폭 64 인 그림의 가운데에서 가장 먼 꼭짓점까지의 거리다. */
 function cube({ reach, edge, seam }) {
-  const point = (p) => project(p).map((v) => (32 + (v * reach) / farthest).toFixed(2)).join(" ");
+  const point = pointAt(reach);
   const lines = (steps) =>
     FACES.flatMap((face) => steps.flatMap((s) => [[face(s, -1), face(s, 1)], [face(-1, s), face(1, s)]]))
       .map(([from, to]) => `M${point(from)}L${point(to)}`)
@@ -39,15 +43,17 @@ function cube({ reach, edge, seam }) {
 }
 
 const IN_CIRCLE = cube({ reach: 22, edge: 2.2, seam: 1.7 });
-const BARE = cube({ reach: 30, edge: 4, seam: 3 });
+const BARE_REACH = 30;
+const BARE = cube({ reach: BARE_REACH, edge: 4, seam: 3 });
+const BARE_FACES = FACES.map((face) => `M${[face(-1, -1), face(-1, 1), face(1, 1), face(1, -1)].map(pointAt(BARE_REACH)).join("L")}Z`).join("");
 const svg = (content) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${content}</svg>\n`;
 
 mkdirSync("src/app/icons", { recursive: true });
-for (const [name, { circle, cube: line, bare, bareOnDark }] of Object.entries(COLORS)) {
+for (const [name, { circle, cube: line, bare, ring, faces }] of Object.entries(COLORS)) {
   writeFileSync(
     `src/app/icons/${name}.svg`,
-    svg(`<circle cx="32" cy="32" r="32" fill="${circle}"/><g fill="none" stroke="${line}" stroke-linecap="round">${IN_CIRCLE}</g>`),
+    svg(`<circle cx="32" cy="32" r="${ring ? 30.5 : 32}" fill="${circle}"${ring ? ` stroke="${ring}" stroke-width="3"` : ""}/><g fill="none" stroke="${line}" stroke-linecap="round">${IN_CIRCLE}</g>`),
   );
-  const dark = bareOnDark ? `<style>@media (prefers-color-scheme: dark){g{stroke:${bareOnDark}}}</style>` : "";
-  writeFileSync(`src/app/icons/${name}-bare.svg`, svg(`${dark}<g fill="none" stroke="${bare}" stroke-linecap="round">${BARE}</g>`));
+  const filled = faces ? `<path fill="${faces}" d="${BARE_FACES}"/>` : "";
+  writeFileSync(`src/app/icons/${name}-bare.svg`, svg(`${filled}<g fill="none" stroke="${bare}" stroke-linecap="round">${BARE}</g>`));
 }

@@ -12,7 +12,6 @@ import { DitherImage } from "@/shared/ui/DitherImage";
 export function HomeScreen() {
   useEffect(() => {
     document.title = "blueprint";
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
   return (
     <main id="main">

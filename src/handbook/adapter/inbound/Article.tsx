@@ -2,7 +2,7 @@ import Markdown, { type Components } from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { figurePath, homePath, pagePath } from "@/handbook/adapter/inbound/links";
-import { resolveLink } from "@/handbook/domain/page";
+import { type Page, resolveLink } from "@/handbook/domain/page";
 import { CodeBlock } from "@/shared/ui/CodeBlock";
 
 function components(slug: string): Components {
@@ -40,10 +40,24 @@ function components(slug: string): Components {
   };
 }
 
-export function Article({ slug, markdown }: { slug: string; markdown: string }) {
+type HeadingNode = { type: string; properties?: Record<string, unknown>; children?: unknown[] };
+
+/** 제목마다 원래 책의 절 주소로도 찾아오게 빈 표식을 붙인다. */
+function bookAnchors(sections: Page["sections"]) {
+  const ids = new Set(sections.map((section) => section.id));
+  const bookIds = new Map(sections.filter((section) => section.bookId && !ids.has(section.bookId)).map((section) => [section.id, section.bookId]));
+  return () => (tree: { children: HeadingNode[] }) => {
+    for (const node of tree.children) {
+      const id = bookIds.get(String(node.properties?.["id"] ?? ""));
+      if (id) node.children?.unshift({ type: "element", tagName: "span", properties: { id }, children: [] });
+    }
+  };
+}
+
+export function Article({ page }: { page: Page }) {
   return (
-    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={components(slug)}>
-      {markdown}
+    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug, bookAnchors(page.sections)]} components={components(page.slug)}>
+      {page.markdown}
     </Markdown>
   );
 }

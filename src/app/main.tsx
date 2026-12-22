@@ -6,11 +6,11 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/app/App";
 
 // 열어 둔 탭은 새로 배포하면 사라진 파일을 찾는다. 주소는 이미 바뀌었으니 새로 읽으면 그 글이 열린다.
-// 새로 읽어도 파일이 없으면 되풀이하지 않고 오류를 보여 준다.
-const RELOADED = "blueprint:reloaded-at";
+// 배포본마다 한 번만 새로 읽는다. 그래도 파일이 없으면 ScreenBoundary 가 알린다.
+const RELOADED = "blueprint:reloaded-from";
 addEventListener("vite:preloadError", () => {
-  if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < 10_000) return;
-  sessionStorage.setItem(RELOADED, String(Date.now()));
+  if (sessionStorage.getItem(RELOADED) === import.meta.url) return;
+  sessionStorage.setItem(RELOADED, import.meta.url);
   location.reload();
 });
 

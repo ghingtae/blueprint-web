@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LAYERS } from "@/architecture/domain/place";
 import { filesIn, LANGUAGES } from "@/architecture/domain/structure";
 import { loadExplorer } from "@/architecture/infrastructure/assembly";
+import { slugFromPath } from "@/handbook/adapter/inbound/links";
 import { CONTENTS, pageSlug, resolveLink } from "@/handbook/domain/page";
 import { QUESTIONS } from "@/handbook/domain/question";
 import { handbook } from "@/handbook/infrastructure/assembly";
@@ -24,7 +25,11 @@ describe("책", () => {
     expect(page?.title).toBeTruthy();
     for (const [, href = ""] of page?.markdown.matchAll(/\]\(([^)\s]+)\)/g) ?? []) {
       const target = resolveLink(slug, href);
-      if (target) expect([...slugs, "index"], href).toContain(target.slug);
+      if (!target) continue;
+      expect([...slugs, "index"], href).toContain(target.slug);
+      if (!target.hash) continue;
+      const sections = (await handbook.readPage(target.slug))?.sections ?? [];
+      expect(sections.flatMap((section) => [section.id, section.bookId]), href).toContain(target.hash);
     }
   });
 
@@ -46,6 +51,28 @@ describe("책", () => {
     expect(color).toBeTruthy();
     expect(readFileSync(`src/app/icons/${icon}.svg`, "utf8")).toContain(`fill="${color}"`);
     expect(readFileSync(`src/app/icons/${icon}-bare.svg`, "utf8")).toContain(`stroke="${color}"`);
+  });
+
+  it("첫 절보다 앞에 있는 글도 찾는다", async () => {
+    const hits = await handbook.search("폴더를 설명합니다");
+    expect(hits.map((hit) => [hit.slug, hit.sectionId])).toContainEqual(["languages/rust", ""]);
+  });
+
+  it("원래 책의 절 주소로도 같은 절을 찾는다", async () => {
+    const page = await handbook.readPage("languages/rust");
+    expect(page?.sections.find((section) => section.bookId === "_2")?.title).toBe("폴더");
+  });
+
+  it.each([
+    ["/", null],
+    ["/index.html", null],
+    ["/read/languages/rust", "languages/rust"],
+    ["/read/languages/rust.html", "languages/rust"],
+    ["/read/languages/", "languages/index"],
+    ["/read/%", "%"],
+    ["/foo", ""],
+  ])("주소 %s 는 글 %s 이다", (path, slug) => {
+    expect(slugFromPath(path)).toBe(slug);
   });
 
   it("폴더 주소는 그 폴더의 첫 글이다", () => {

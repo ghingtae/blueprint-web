@@ -9,9 +9,11 @@ export type PageState =
   | { status: "ready"; page: Page };
 
 export function usePageViewModel(handbook: Handbook, slug: string): PageState {
-  const [state, setState] = useState<PageState>({ status: "loading" });
+  // 어느 글의 상태인지 함께 둔다. 다른 글을 여는 동안 앞의 글을 보이지 않는다.
+  const [{ of, state }, setLoaded] = useState<{ of: string; state: PageState }>({ of: slug, state: { status: "loading" } });
   useEffect(() => {
     let current = true;
+    const setState = (next: PageState) => setLoaded({ of: slug, state: next });
     handbook.readPage(slug).then(
       (page) => current && setState(page ? { status: "ready", page } : { status: "missing" }),
       (error: unknown) =>
@@ -21,7 +23,7 @@ export function usePageViewModel(handbook: Handbook, slug: string): PageState {
       current = false;
     };
   }, [handbook, slug]);
-  return state;
+  return of === slug ? state : { status: "loading" };
 }
 
 /** 화면 위쪽을 지난 마지막 제목의 id 를 돌려준다. */
