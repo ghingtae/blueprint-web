@@ -1,55 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Article } from "@/handbook/adapter/inbound/Article";
+import { Contents } from "@/handbook/adapter/inbound/Contents";
+import { ContentsDrawer } from "@/handbook/adapter/inbound/ContentsDrawer";
 import { pagePath } from "@/handbook/adapter/inbound/links";
 import { useCurrentSection, usePageViewModel } from "@/handbook/adapter/inbound/usePageViewModel";
 import type { Handbook } from "@/handbook/application/handbook";
-import { CONTENTS, groupOf, neighbors, type Page } from "@/handbook/domain/page";
+import { groupOf, neighbors, type Page } from "@/handbook/domain/page";
 import { CopyButton } from "@/shared/ui/CopyButton";
 import { ReloadButton } from "@/shared/ui/ReloadButton";
-import { useDismiss } from "@/shared/ui/useDismiss";
-
-function Contents({ slug }: { slug: string }) {
-  return (
-    <>
-      {CONTENTS.map((group) => (
-        <section key={group.title}>
-          <h2>{group.title}</h2>
-          <ul>
-            {group.pages.map((page) => (
-              <li key={page.slug}>
-                <a href={pagePath(page.slug)} aria-current={page.slug === slug ? "page" : undefined}>
-                  {page.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </>
-  );
-}
-
-/** 좁은 화면의 차례. 지금 어디인지 보이는 줄을 누르면 펼쳐진다. */
-function FoldedContents({ slug }: { slug: string }) {
-  const [open, setOpen] = useState(false);
-  const row = useRef<HTMLElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setOpen(false), []);
-  useDismiss(open, row, sheet, close);
-  const group = groupOf(slug);
-  const link = group?.pages.find((page) => page.slug === slug);
-  return (
-    <details className="contents-small" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary ref={row} aria-label={["책 차례", group?.title, link?.title].filter(Boolean).join(", ")}>
-        <span>{group?.title ?? "책 차례"}</span>
-        {link && <strong>{link.title}</strong>}
-      </summary>
-      <div className="contents-sheet" ref={sheet}>
-        <Contents slug={slug} />
-      </div>
-    </details>
-  );
-}
 
 // 한글은 낱말 안에서 줄을 바꾸지 않지만 닫는 괄호 뒤는 예외다. "(SDD)과"가 갈라지지 않게 붙인다.
 const joined = (title: string) => title.replace(/\)(?=[가-힣])/g, ")\u2060");
@@ -122,7 +80,7 @@ export function ReadScreen({ handbook, slug }: { handbook: Handbook; slug: strin
       <nav className="contents" aria-label="책 차례">
         <Contents slug={slug} />
       </nav>
-      <FoldedContents key={`contents:${slug}`} slug={slug} />
+      <ContentsDrawer slug={slug} />
       {state.status === "ready" ? (
         <PageView key={state.page.slug} page={state.page} />
       ) : (

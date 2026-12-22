@@ -168,9 +168,11 @@ button {
   outline-offset: -3px;
 }
 
-/* 휴대폰에서만 보인다. */
+/* 좁은 첫 화면에서만 보인다. */
 .menu-button {
   display: none;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .brand {
@@ -188,17 +190,19 @@ button {
   color: var(--on-vermilion);
 }
 
-/* 가리키면 서서히가 아니라 바로 꽉 찬다. */
-.tile:hover,
-.tile:hover kbd,
-.languages button:hover {
-  background: var(--vermilion);
-  color: var(--on-vermilion);
-}
+/* 가리키면 서서히가 아니라 바로 꽉 찬다. 손가락으로 누른 뒤에는 색이 남지 않게 마우스에서만 바꾼다. */
+@media (hover: hover) {
+  .tile:hover,
+  .tile:hover kbd,
+  .languages button:hover {
+    background: var(--vermilion);
+    color: var(--on-vermilion);
+  }
 
-.tile-strong:hover {
-  background: var(--azure);
-  color: var(--on-color);
+  .tile-strong:hover {
+    background: var(--azure);
+    color: var(--on-color);
+  }
 }
 
 kbd {
@@ -830,22 +834,98 @@ kbd {
   padding-inline: 1.5rem;
 }
 
-.contents-small {
+/* 좁은 화면에서 지금 어디인지 보이는 줄. 누르면 차례 서랍이 나온다. */
+.whereabouts {
   display: none;
 }
 
-:is(.contents, .contents-small) section + section {
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.drawer {
+  width: clamp(19rem, 85vw, 22rem);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--text);
+  font-size: 15px;
+  transform: translateX(-100%);
+  transition:
+    transform 0.45s cubic-bezier(0.32, 0.72, 0, 1),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.drawer[open] {
+  transform: none;
+}
+
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  opacity: 0;
+  transition:
+    opacity 0.45s,
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.drawer[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(-100%);
+  }
+
+  .drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+html:has(.drawer[open]) {
+  overflow: hidden;
+}
+
+.drawer-body {
+  min-height: 100%;
+  padding-bottom: 2rem;
+}
+
+.drawer-top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+:is(.contents, .drawer nav) section + section {
   margin-top: 2.25rem;
 }
 
 /* 묶음 이름표. 글보다 작고 흐리게 두어 글 제목이 먼저 보이게 한다. */
-:is(.contents, .contents-small, .ruler) h2,
+:is(.contents, .drawer nav, .ruler) h2,
 .page-group {
   color: var(--quiet);
   font: 400 12px/1.5 var(--pixel);
 }
 
-:is(.contents, .contents-small) h2 {
+:is(.contents, .drawer nav) h2 {
   padding: 0 0.75rem 0.6rem;
 }
 
@@ -853,24 +933,28 @@ kbd {
   padding-bottom: 0.75rem;
 }
 
-:is(.contents, .contents-small) ul,
+:is(.contents, .drawer nav) ul,
 .ruler ol {
   padding: 0;
   list-style: none;
 }
 
-:is(.contents, .contents-small) a {
+:is(.contents, .drawer nav) a {
   display: block;
   padding: 0.4rem 0.75rem;
   color: var(--text);
   text-decoration: none;
 }
 
-:is(.contents, .contents-small, .ruler) a:hover {
+:is(.contents, .drawer nav, .ruler) a:hover {
   color: var(--link);
 }
 
-:is(.contents, .contents-small) a[aria-current] {
+.drawer nav a {
+  padding-block: 0.65rem;
+}
+
+:is(.contents, .drawer nav) a[aria-current] {
   background: var(--raised);
   color: var(--link);
   font-weight: 600;
@@ -1323,6 +1407,32 @@ th {
     --bar: 2.75rem;
   }
 
+  /* 첫 화면의 메뉴는 이름표를 오른쪽에 한 장씩 붙인다. 이름표마다 제 너비를 쓰고 사이로 도면이 보인다. */
+  .top-over {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .top-over .menu-button {
+    display: flex;
+    order: 1;
+    margin-left: 0.25rem;
+  }
+
+  .top-over nav {
+    position: absolute;
+    top: calc(var(--bar) + 0.25rem);
+    right: 0;
+    display: none;
+    justify-items: end;
+  }
+
+  /* 도면은 늘 어둡다. 어두운 모드에서도 이름표는 밝게 둔다. */
+  .top-over nav[data-open] {
+    --paper: var(--chalk);
+    --ink: var(--sheet);
+    display: grid;
+  }
+
   .lead h1,
   .faq h2 {
     font-size: 36px;
@@ -1362,54 +1472,82 @@ th {
   }
 }
 
+/* 글 화면은 차례를 둘 폭이 안 되면 서랍으로 바꾼다. 서랍이 메뉴를 겸한다. */
+@media (max-width: 1023px) {
+  html:has(.whereabouts) {
+    scroll-padding-top: 7rem;
+  }
+
+  .top:not(.top-over) {
+    grid-template-columns: 1fr auto;
+  }
+
+  .top:not(.top-over) nav,
+  .contents {
+    display: none;
+  }
+
+  .reading {
+    display: block;
+  }
+
+  .page {
+    border: 0;
+    padding-inline: var(--edge);
+  }
+
+  .whereabouts {
+    position: sticky;
+    z-index: 1;
+    top: calc(var(--bar) + 1px);
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    width: 100%;
+    height: var(--bar);
+    padding: 0 var(--edge);
+    border-bottom: 1px solid var(--rule);
+    background: var(--raised);
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .whereabouts:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* 세 줄 메뉴 표시. */
+  .whereabouts::before {
+    flex: none;
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(currentcolor 2px, transparent 2px) 0 0 / 100% 4px;
+    content: "";
+  }
+
+  .whereabouts strong {
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .whereabouts strong::before {
+    margin-right: 0.6rem;
+    color: var(--quiet);
+    font-weight: 400;
+    content: "›" / "";
+  }
+}
+
 @media (max-width: 809px) {
   :root {
     --edge: 1.25rem;
   }
 
-  .top {
-    grid-template-columns: 1fr auto auto;
-  }
-
-  .menu-button {
-    display: flex;
-    order: 1;
-    margin-left: 0.25rem;
-  }
-
-  .top nav {
-    display: none;
-  }
-
-  /* 펼친 메뉴는 화면 너비를 다 쓴다. 한 줄에 하나씩, 손가락으로 누르기 좋은 높이다. */
-  .top nav[data-open] {
-    position: absolute;
-    top: var(--bar);
-    right: 0;
-    left: 0;
-    display: grid;
-    gap: 0;
-    border-block: 1px solid var(--rule);
-    background: var(--paper);
-    pointer-events: auto;
-  }
-
-  .top nav .tile {
-    height: 3.25rem;
-    padding: 0 var(--edge);
-    font-size: 18px;
-  }
-
-  .top nav .tile + .tile {
-    border-top: 1px solid var(--rule);
-  }
-
-  .tile[aria-current] {
-    box-shadow: inset 4px 0 var(--link);
-  }
-
   .tile kbd,
-  .contents,
   .plan {
     display: none;
   }
@@ -1474,75 +1612,6 @@ th {
     margin-bottom: -4%;
   }
 
-  .reading {
-    display: block;
-  }
-
-  /* 지금 어디인지 보이는 줄. 누르면 책 차례가 글 위로 펼쳐진다. */
-  .contents-small {
-    position: sticky;
-    z-index: 1;
-    top: calc(var(--bar) + 1px);
-    display: block;
-    border-bottom: 1px solid var(--rule);
-    background: var(--raised);
-  }
-
-  .contents-small summary {
-    display: flex;
-    gap: 0.6rem;
-    align-items: center;
-    height: var(--bar);
-    padding: 0 var(--edge);
-    font-size: 14px;
-    white-space: nowrap;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .contents-small summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* 세 줄 메뉴 표시. */
-  .contents-small summary::before {
-    flex: none;
-    width: 14px;
-    height: 10px;
-    background: linear-gradient(currentcolor 2px, transparent 2px) 0 0 / 100% 4px;
-    content: "";
-  }
-
-  .contents-small summary strong {
-    overflow: hidden;
-    color: var(--ink);
-    font-weight: 600;
-    text-overflow: ellipsis;
-  }
-
-  .contents-small summary strong::before {
-    margin-right: 0.6rem;
-    color: var(--quiet);
-    font-weight: 400;
-    content: "›" / "";
-  }
-
-  .contents-sheet {
-    position: absolute;
-    right: 0;
-    left: 0;
-    max-height: calc(100dvh - 2 * var(--bar) - 2px);
-    padding: 1.5rem calc(var(--edge) - 0.75rem) 2rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-bottom: 1px solid var(--rule);
-    background: var(--paper);
-  }
-
-  .contents-small a {
-    padding-block: 0.65rem;
-  }
-
   .copy {
     min-height: 2.75rem;
     padding-inline: 0.75rem;
@@ -1552,13 +1621,8 @@ th {
     font-size: 2.25rem;
   }
 
-  html {
-    scroll-padding-top: 7rem;
-  }
-
   .page {
     padding: 2rem var(--edge) 4rem;
-    border: 0;
   }
 }
 

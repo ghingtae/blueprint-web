@@ -11,7 +11,7 @@ const MENU = [
 
 export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: () => void }) {
   const here = slug === null ? null : groupOf(slug);
-  // 휴대폰에서만 쓴다. 더 넓으면 메뉴가 늘 보인다.
+  // 좁은 첫 화면에서만 쓴다. 넓으면 메뉴가 늘 보이고, 좁은 글 화면에서는 책 차례 서랍이 메뉴다.
   const [open, setOpen] = useState(false);
 
   const button = useRef<HTMLButtonElement>(null);
