@@ -1,0 +1,6 @@
+contexts = ["handbook", "architecture"]
+
+[[root]]
+path = "src"
+lang = "typescript"
+alias = { "@/" = "" }

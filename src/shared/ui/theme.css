@@ -1,0 +1,1426 @@
+/* 색은 여기서만 정한다. 포인트는 버밀리언이다. 가리킨 것, 펼친 것, 지금 자리, 링크, 막힌 길에 쓴다. 애저는 할 수 있는 것에만 쓴다. 갈 수 있는 길과 누르면 움직이는 버튼이다. */
+@font-face {
+  font-family: Galmuri11;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/Galmuri11-Bold.woff") format("woff");
+}
+
+@font-face {
+  font-family: Galmuri11;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/Galmuri11.woff") format("woff");
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f4f5f6, #131a26);
+  --raised: light-dark(#e7eaed, #1d2634);
+  --rule: light-dark(#d3d8de, #303b4b);
+  --ink: light-dark(#18202d, #e9ecf0);
+  --text: light-dark(#3c4654, #bdc5cf);
+  --quiet: light-dark(#5f6977, #8d98a6);
+  --link: light-dark(#c02f10, #ff6a4d);
+  --sheet: light-dark(#131a26, #192230);
+  --chalk: #eef0f2;
+  --on-color: #0b1220;
+  --line: #cfd5dc;
+  --line-dim: #929dab;
+  --azure: #39a8d8;
+  --vermilion: #ff4c2b;
+  --on-vermilion: #fbf3ec;
+  /* 화면 가장자리에서 글까지의 여백과 머리의 높이. 화면 크기마다 아래쪽 @media 에서 바꾼다. */
+  --edge: 5rem;
+  --bar: 2.25rem;
+  --sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  /* 픽셀 글꼴은 제목과 메뉴에만 쓴다. 원래 크기 12px 의 배수에서 또렷하다. */
+  --pixel: "Galmuri11", var(--sans);
+  --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font: 400 1rem/1.75 var(--sans);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.skip {
+  position: absolute;
+  z-index: 3;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-120%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.top,
+.sheet,
+.shelf,
+.site-footer {
+  font-size: 15px;
+  font-synthesis: none;
+}
+
+/* 머리: 도면에 붙인 이름표 */
+.top {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+/* 첫 화면에서는 바탕 없이 도면 위에 뜬다. 이름표 사이는 눌리지 않게 비운다. */
+.top-over {
+  height: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.top-over .tile {
+  pointer-events: auto;
+}
+
+.top nav,
+.top-end {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.top-end {
+  justify-content: end;
+}
+
+.tile {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  height: var(--bar);
+  padding: 0 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 12px var(--pixel);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.top .tile:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 휴대폰에서만 보인다. */
+.menu-button {
+  display: none;
+}
+
+.brand {
+  justify-self: start;
+  font: 700 18px var(--pixel);
+}
+
+.tile[aria-current] {
+  box-shadow: inset 0 -3px var(--link);
+  color: var(--link);
+}
+
+.tile-strong {
+  background: var(--vermilion);
+  color: var(--on-vermilion);
+}
+
+/* 가리키면 서서히가 아니라 바로 꽉 찬다. */
+.tile:hover,
+.tile:hover kbd,
+.languages button:hover {
+  background: var(--vermilion);
+  color: var(--on-vermilion);
+}
+
+.tile-strong:hover {
+  background: var(--azure);
+  color: var(--on-color);
+}
+
+kbd {
+  font: 400 12px var(--sans);
+}
+
+/* 첫 화면: 도면 한 장 */
+.sheet {
+  padding: clamp(2rem, 4vw, 3.5rem) var(--edge) clamp(2.5rem, 5vw, 4.5rem);
+  overflow: clip;
+  background: var(--sheet);
+  color: var(--line);
+}
+
+.sheet > * {
+  max-width: 78rem;
+  margin-inline: auto;
+}
+
+.sheet :focus-visible {
+  outline-color: var(--vermilion);
+}
+
+.sheet:first-child {
+  padding-top: calc(var(--bar) + clamp(2rem, 4vw, 3.5rem));
+}
+
+.lead > div {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lead a {
+  pointer-events: auto;
+}
+
+.lead p {
+  margin-top: 1.5rem;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.lead p + p {
+  margin-top: 0.5rem;
+}
+
+.house {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  color: var(--chalk);
+  image-rendering: pixelated;
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1rem 2rem;
+  align-items: center;
+}
+
+.sheet-edge {
+  display: block;
+  color: var(--sheet);
+}
+
+.lead h1 {
+  color: var(--chalk);
+  font: 700 48px/1.25 var(--pixel);
+}
+
+.lead a,
+.sheet .quiet {
+  color: var(--chalk);
+}
+
+.explorer {
+  margin-top: 2.25rem;
+}
+
+.languages button {
+  font: 700 18px var(--pixel);
+}
+
+.explorer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  color: var(--line-dim);
+}
+
+.languages {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.languages button {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--line-dim);
+  color: var(--line);
+}
+
+.languages button + button {
+  margin-left: -1px;
+}
+
+.languages button[aria-pressed="true"] {
+  background: var(--chalk);
+  color: var(--sheet);
+}
+
+.plan {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.room {
+  cursor: pointer;
+  outline: none;
+}
+
+.room .floor {
+  fill: var(--sheet);
+  stroke: var(--line);
+  stroke-width: 2.5;
+  transition: fill 160ms;
+}
+
+.room:hover .floor {
+  fill: color-mix(in srgb, var(--sheet), var(--chalk) 12%);
+}
+
+.room:focus-visible .floor {
+  stroke: var(--vermilion);
+  stroke-width: 4;
+}
+
+.room text {
+  fill: var(--line);
+  font: 400 13px var(--sans);
+}
+
+.room .room-name {
+  fill: var(--chalk);
+  font-family: var(--pixel);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.room-same .floor,
+.room-same:hover .floor {
+  fill: var(--chalk);
+  stroke: var(--chalk);
+}
+
+.room.room-same text {
+  fill: var(--sheet);
+}
+
+.room-blocked .floor {
+  stroke: var(--line-dim);
+  stroke-width: 1.25;
+}
+
+.dots {
+  fill: var(--line-dim);
+  fill-opacity: 0.55;
+  pointer-events: none;
+  shape-rendering: crispEdges;
+}
+
+.room.room-blocked .room-verdict {
+  fill: var(--line-dim);
+}
+
+/* 버밀리언은 지금 볼 곳 하나에만 쓴다. */
+.room.room-blocked[data-pointed] .room-verdict {
+  fill: var(--vermilion);
+}
+
+/* 고른 방은 흰 방 안에 있어도 보이게 바닥색도 밝힌다. */
+.room[data-pointed] .floor {
+  fill: color-mix(in srgb, var(--sheet), var(--chalk) 18%);
+  stroke: var(--azure);
+  stroke-width: 4;
+}
+
+.room-blocked[data-pointed] .floor {
+  fill: var(--sheet);
+  stroke: var(--vermilion);
+}
+
+.route {
+  --route: var(--azure);
+  pointer-events: none;
+}
+
+.route-blocked {
+  --route: var(--vermilion);
+}
+
+.route-line {
+  fill: none;
+  stroke: var(--route);
+  stroke-width: 3;
+}
+
+.route rect {
+  fill: var(--route);
+}
+
+.route-stop {
+  fill: var(--on-color);
+}
+
+#arrow path {
+  fill: var(--azure);
+}
+
+.explorer-bar strong {
+  color: var(--chalk);
+  font-weight: 400;
+}
+
+.room-list {
+  display: none;
+  padding: 0;
+  border-top: 1px solid var(--line-dim);
+  list-style: none;
+}
+
+.room-detail {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.4fr) minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.room-detail h2 {
+  color: var(--chalk);
+  font: 700 24px/1.4 var(--pixel);
+}
+
+.room-detail h2 + p {
+  margin-top: 0.35rem;
+}
+
+.access {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.4rem 0.25rem;
+  border-bottom: 1px solid rgb(146 157 171 / 0.4);
+  text-align: left;
+}
+
+.access:hover,
+.access[aria-pressed="true"] {
+  background: rgb(238 240 242 / 0.12);
+}
+
+.access-blocked span:last-child {
+  color: var(--line-dim);
+}
+
+.access-blocked[aria-pressed="true"] span:last-child {
+  color: var(--vermilion);
+}
+
+.verdict {
+  display: flex;
+  gap: 1rem 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 8rem;
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.4rem;
+  background: var(--chalk);
+  color: #3c4654;
+}
+
+/* 픽셀 버튼. 모서리를 한 칸씩 깎고 아래에 그늘을 한 줄 둔다. */
+.verdict button {
+  --cell: 4px;
+  --face: var(--azure);
+
+  flex: none;
+  padding: 0.7rem 1.2rem calc(0.7rem + var(--cell));
+  background: var(--face);
+  box-shadow: inset 0 calc(-1 * var(--cell)) color-mix(in srgb, var(--face), #000 30%);
+  clip-path: polygon(
+    var(--cell) 0,
+    calc(100% - var(--cell)) 0,
+    calc(100% - var(--cell)) var(--cell),
+    100% var(--cell),
+    100% calc(100% - var(--cell)),
+    calc(100% - var(--cell)) calc(100% - var(--cell)),
+    calc(100% - var(--cell)) 100%,
+    var(--cell) 100%,
+    var(--cell) calc(100% - var(--cell)),
+    0 calc(100% - var(--cell)),
+    0 var(--cell),
+    var(--cell) var(--cell)
+  );
+  color: var(--on-color);
+  font: 700 18px/1.4 var(--pixel);
+}
+
+.verdict button:hover {
+  --face: var(--vermilion);
+
+  color: var(--on-vermilion);
+}
+
+.verdict button:active {
+  padding: calc(0.7rem + var(--cell)) 1.2rem 0.7rem;
+  box-shadow: none;
+}
+
+/* 깎은 모양 밖은 그려지지 않으므로 안쪽에 두른다. */
+.sheet .verdict :focus-visible {
+  outline-color: var(--on-color);
+  outline-offset: -8px;
+}
+
+.verdict-title {
+  margin: 0.15rem 0 0.4rem;
+  color: var(--sheet);
+  font: 700 18px/1.6 var(--pixel);
+}
+
+.verdict-blocked .verdict-title {
+  color: #c02f10;
+}
+
+.file-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+}
+
+.file-tabs button {
+  padding: 0.15rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--line-dim);
+}
+
+.file-tabs button:hover {
+  color: var(--chalk);
+}
+
+.file-tabs button[aria-pressed="true"] {
+  border-color: var(--chalk);
+  color: var(--chalk);
+}
+
+.file-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0.6rem 0;
+  word-break: break-all;
+}
+
+.file-path span {
+  color: var(--line-dim);
+}
+
+.sheet .code {
+  max-height: 34rem;
+  margin: 0;
+  overflow: auto;
+}
+
+/* 책장 */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem 1.5rem;
+  max-width: calc(78rem + 2 * var(--edge));
+  margin: 0 auto;
+  padding: 3rem var(--edge) 4rem;
+}
+
+.shelf h2 {
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--ink);
+  font: 700 18px/1.6 var(--pixel);
+}
+
+.shelf ul {
+  padding: 0.5rem 0 0;
+  list-style: none;
+}
+
+/* 제목 뒤를 점으로 잇는다. 가리키면 점이 촘촘해진다. */
+.shelf a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.shelf a::after {
+  flex: 1;
+  height: 8px;
+  background: conic-gradient(from 270deg at 4px 4px, var(--quiet) 90deg, transparent 0) 0 2px / 12px 12px;
+  opacity: 0.55;
+  content: "";
+}
+
+.shelf a:hover {
+  color: var(--link);
+}
+
+.shelf a:hover::after {
+  background:
+    conic-gradient(from 270deg at 4px 4px, var(--vermilion) 90deg, transparent 0) 0 0 / 8px 8px,
+    conic-gradient(from 270deg at 4px 4px, var(--vermilion) 90deg, transparent 0) 4px 4px / 8px 8px;
+  opacity: 1;
+}
+
+/* 자주 묻는 질문. 하나를 켜면 켜져 있던 것이 꺼진다. */
+.sheet-edge-up {
+  transform: scaleY(-1);
+}
+
+.faq-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 3rem;
+}
+
+.faq h2 {
+  color: var(--chalk);
+  font: 700 48px/1.25 var(--pixel);
+}
+
+.questions {
+  --open: 280ms cubic-bezier(0.3, 0, 0.2, 1);
+
+  padding: 0;
+  list-style: none;
+}
+
+/* 접힌 질문의 자는 점선이고, 펼치면 실선이 답의 끝까지 늘어난다. */
+.questions li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.questions li::before,
+.questions li::after {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0;
+  border-left: 2px dashed var(--line-dim);
+  content: "";
+}
+
+.questions li::after {
+  border-left: 2px solid var(--vermilion);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--open);
+}
+
+.questions [data-open]::after {
+  transform: none;
+}
+
+.questions button {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.6rem 0;
+  color: var(--line);
+  font: 700 18px/1.6 var(--pixel);
+  text-align: left;
+}
+
+.questions button:hover,
+.questions [data-open] button {
+  color: var(--chalk);
+}
+
+.questions svg {
+  flex: none;
+  border: 1px solid var(--line-dim);
+  fill: var(--line);
+  transition: transform var(--open);
+}
+
+.questions button:hover svg {
+  border-color: var(--vermilion);
+  background: var(--vermilion);
+  fill: var(--on-vermilion);
+}
+
+.questions [data-open] svg {
+  border-color: var(--vermilion);
+  background: var(--vermilion);
+  fill: var(--on-vermilion);
+  transform: rotate(180deg);
+}
+
+/* 접히는 답과 펼쳐지는 답의 높이를 더하면 늘 --answer 다. 모두 접으면 목록 끝이 그만큼 자리를 지킨다. */
+.answer-room,
+.questions::after {
+  display: block;
+  height: 0;
+  overflow: clip;
+  transition: height var(--open);
+}
+
+.questions::after {
+  content: "";
+}
+
+[data-open] .answer-room,
+.questions[data-closed]::after {
+  height: var(--answer, auto);
+}
+
+.answer {
+  padding: 0 3.5rem 1.5rem 0;
+}
+
+.answer p {
+  max-width: 40rem;
+  padding-bottom: 0.6rem;
+}
+
+.answer a {
+  color: #ff6a4d;
+}
+
+/* 맺음: 같은 집이 이어진 마을 */
+.site-footer {
+  overflow: clip;
+  background: var(--sheet);
+  color: var(--chalk);
+}
+
+.site-footer .sheet-edge {
+  color: var(--paper);
+}
+
+.site-footer-body {
+  max-width: calc(78rem + 2 * var(--edge));
+  margin-inline: auto;
+  padding: 3rem var(--edge) 0;
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--vermilion);
+}
+
+/* 오른쪽 끝이 화면 밖으로 잘릴 만큼 크다. 첫 글자는 다 보여야 이름이 읽힌다. 흩어지는 아랫부분은 마을과 겹친다. */
+.wordmark {
+  display: block;
+  width: 103%;
+  margin: 2.5rem 0 -9% 1%;
+}
+
+.wordmark text {
+  font-family: var(--pixel);
+  font-size: 140px;
+  font-weight: 700;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.site-footer a {
+  color: var(--line);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: #ff6a4d;
+}
+
+.town {
+  display: block;
+  width: 100%;
+  aspect-ratio: 24 / 5;
+  margin-top: 1rem;
+  color: var(--chalk);
+  image-rendering: pixelated;
+}
+
+/* 읽는 화면 */
+.reading {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 43rem) 15rem;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  justify-content: center;
+  padding: 0 min(var(--edge), 2.5rem);
+}
+
+.contents,
+.ruler {
+  position: sticky;
+  top: 3.75rem;
+  align-self: start;
+  max-height: calc(100dvh - 3.75rem);
+  padding: 3rem 0 2rem;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
+
+.contents-small {
+  display: none;
+}
+
+.contents section + section,
+.contents-small section {
+  margin-top: 1.75rem;
+}
+
+:is(.contents, .contents-small) h2 {
+  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+}
+
+:is(.contents, .contents-small) ul,
+.ruler ol {
+  padding: 0;
+  list-style: none;
+}
+
+:is(.contents, .contents-small) a {
+  display: block;
+  padding: 0.3rem 0;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+:is(.contents, .contents-small, .ruler) a:hover {
+  color: var(--link);
+}
+
+:is(.contents, .contents-small) a[aria-current] {
+  color: var(--link);
+  font-weight: 650;
+}
+
+/* 목차는 눈금자다. 큰 절은 긴 눈금, 작은 절은 짧은 눈금, 읽는 자리는 굵은 눈금이다. */
+.ruler li {
+  position: relative;
+  border-left: 1px solid var(--rule);
+}
+
+.ruler a {
+  display: block;
+  padding: 0.28rem 0 0.28rem 2rem;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.ruler a::before {
+  position: absolute;
+  top: 0.95rem;
+  left: 0;
+  width: 1.25rem;
+  height: 1px;
+  background: var(--quiet);
+  content: "";
+}
+
+.ruler [data-level="3"] a {
+  font-size: 0.86rem;
+}
+
+.ruler [data-level="3"] a::before {
+  width: 0.6rem;
+}
+
+.ruler a[aria-current] {
+  color: var(--link);
+  font-weight: 650;
+}
+
+.ruler a[aria-current]::before {
+  width: 1.5rem;
+  height: 3px;
+  margin-top: -1px;
+  background: var(--link);
+}
+
+.page {
+  min-width: 0;
+  padding: 3rem 0 5rem;
+}
+
+.page h1 {
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.subtitle {
+  margin-top: 0.75rem;
+  color: var(--quiet);
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0;
+  border-block: 1px solid var(--rule);
+  color: var(--quiet);
+  font-size: 0.92rem;
+}
+
+.copy {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  color: var(--link);
+  font-size: 0.88rem;
+}
+
+.copy:hover {
+  background: var(--raised);
+}
+
+.abstract {
+  margin-top: 1rem;
+}
+
+.abstract summary,
+.contents-small summary {
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.abstract p {
+  margin-top: 0.5rem;
+  white-space: pre-line;
+}
+
+article {
+  margin-top: 2.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+article > * + * {
+  margin-top: 1.25rem;
+}
+
+article h2 {
+  margin-top: 4rem;
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+}
+
+article h3 {
+  margin-top: 2.75rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+article h4 {
+  margin-top: 2rem;
+  font-size: 1.05rem;
+}
+
+article strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+article :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+
+article li + li {
+  margin-top: 0.4rem;
+}
+
+article blockquote {
+  margin-inline: 0;
+  padding: 0.75rem 1.25rem;
+  background: var(--raised);
+}
+
+article :not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--raised);
+  color: var(--ink);
+  font: 0.86em var(--mono);
+  word-break: break-word;
+}
+
+.figure {
+  display: block;
+  margin-block: 2.25rem;
+}
+
+.figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  background: var(--chalk);
+}
+
+.caption {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+th,
+td {
+  min-width: 6.5rem;
+  padding: 0.65rem 1rem 0.65rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  border-color: var(--quiet);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.code {
+  position: relative;
+  margin: 1.5rem 0;
+  background: #0e1520;
+  color: #d5dbe2;
+}
+
+.code figcaption {
+  padding: 0.6rem 1.1rem 0;
+  color: #929dab;
+  font: 400 0.8rem/1.6 var(--mono);
+  word-break: break-all;
+}
+
+.code pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  font: 400 0.84rem/1.7 var(--mono);
+  tab-size: 4;
+}
+
+.code code {
+  font-family: var(--mono), var(--sans);
+}
+
+.code .copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  background: #222d3d;
+  color: #d5dbe2;
+  opacity: 0;
+}
+
+.code:hover .copy,
+.code .copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .code .copy {
+    opacity: 1;
+  }
+}
+
+.hljs-keyword,
+.hljs-built_in {
+  color: #6fbde4;
+}
+
+.hljs-string,
+.hljs-number,
+.hljs-literal {
+  color: #ff9a80;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-attr {
+  color: var(--chalk);
+}
+
+.hljs-type {
+  color: #a5d3c8;
+}
+
+.hljs-comment {
+  color: #7f8b9a;
+}
+
+.neighbors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.neighbors a {
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.neighbors a:hover {
+  color: var(--link);
+}
+
+.neighbors span {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+
+.neighbors [rel="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+
+/* 검색 */
+.search {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: 70dvh;
+  margin: 12dvh auto auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--text);
+}
+
+.search::backdrop {
+  background: rgb(8 15 27 / 0.6);
+}
+
+.search input {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.15rem var(--sans);
+  outline: none;
+}
+
+.search ul {
+  padding: 0;
+  list-style: none;
+}
+
+.search li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  padding: 0.7rem 1.25rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.search li strong {
+  color: var(--ink);
+}
+
+.search li :is(span, small) {
+  color: var(--quiet);
+  font-size: 0.88rem;
+}
+
+.search li small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search li a:is([data-chosen], :hover) {
+  background: var(--raised);
+}
+
+.search > p {
+  padding: 1rem 1.25rem;
+}
+
+/*
+ * 화면은 셋이다. 위의 규칙은 PC(1200px 이상)이고, 아래에서 태블릿(810~1199px)과 휴대폰(809px 이하)을 고친다.
+ * 다른 폭에서 나누지 않는다.
+ */
+@media (max-width: 1199px) {
+  :root {
+    --edge: 2.5rem;
+    --bar: 2.75rem;
+  }
+
+  .lead h1,
+  .faq h2 {
+    font-size: 36px;
+  }
+
+  /* 도면이 줄어드는 만큼 글자를 키워 12px 아래로 내려가지 않게 한다. */
+  .room text {
+    font-size: clamp(13px, 29px - 1.6vw, 16px);
+  }
+
+  .room .room-name {
+    font-size: clamp(15px, 24px - 0.9vw, 17px);
+  }
+
+  .room-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+
+  .reading {
+    grid-template-columns: 12rem minmax(0, 43rem);
+  }
+
+  .ruler {
+    display: none;
+  }
+}
+
+@media (max-width: 809px) {
+  :root {
+    --edge: 1.25rem;
+  }
+
+  .top {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .menu-button {
+    display: flex;
+    order: 1;
+    margin-left: 0.25rem;
+  }
+
+  .top nav {
+    display: none;
+  }
+
+  /* 펼친 메뉴는 화면 너비를 다 쓴다. 한 줄에 하나씩, 손가락으로 누르기 좋은 높이다. */
+  .top nav[data-open] {
+    position: absolute;
+    top: var(--bar);
+    right: 0;
+    left: 0;
+    display: grid;
+    gap: 0;
+    border-block: 1px solid var(--rule);
+    background: var(--paper);
+    pointer-events: auto;
+  }
+
+  .top nav .tile {
+    height: 3.25rem;
+    padding: 0 var(--edge);
+    font-size: 18px;
+  }
+
+  .top nav .tile + .tile {
+    border-top: 1px solid var(--rule);
+  }
+
+  .tile[aria-current] {
+    box-shadow: inset 4px 0 var(--link);
+  }
+
+  .tile kbd,
+  .contents,
+  .plan {
+    display: none;
+  }
+
+  .lead,
+  .faq-body,
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shelf {
+    gap: 2.5rem;
+  }
+
+  .languages {
+    width: 100%;
+  }
+
+  .languages button {
+    flex: auto;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.3rem;
+    font: 400 15px var(--sans);
+  }
+
+  /* 도면은 줄이면 글자를 읽을 수 없다. 같은 내용을 목록으로 보인다. */
+  .room-list {
+    display: block;
+  }
+
+  .access {
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .verdict {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .file-tabs button {
+    min-height: 2.75rem;
+  }
+
+  .site-footer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .site-footer nav a {
+    padding: 0.7rem 0;
+  }
+
+  /* 좁은 화면에서는 마을의 가운데만 보인다. */
+  .town {
+    width: 320%;
+    margin-left: -110%;
+  }
+
+  .wordmark {
+    margin-bottom: -4%;
+  }
+
+  .reading {
+    display: block;
+  }
+
+  .contents-small {
+    display: block;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .contents-small summary {
+    padding: 0.7rem 0;
+  }
+
+  .copy {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .page-meta {
+    padding: 0;
+  }
+
+  .contents-small[open] {
+    padding-bottom: 1.25rem;
+  }
+
+  .contents-small a {
+    padding: 0.6rem 0;
+  }
+
+  .page {
+    padding-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

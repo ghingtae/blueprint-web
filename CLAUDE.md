@@ -1,0 +1,22 @@
+# blueprint-web
+
+blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
+
+이 레포는 팀 공통 아키텍처를 쓴다. 코드를 쓰기 전에 bcode 의 arch 스킬을 읽는다.
+규칙은 서비스 크기와 관계없이 같고, 예외를 두지 않는다.
+
+## 컨텍스트
+
+소스 루트는 `src` 다. 컨텍스트를 더하면 `archcheck.toml` 에도 더한다.
+
+- `handbook`: 책의 글을 읽고 찾고 이동한다
+- `architecture`: 언어별 폴더 구조와 계층 사이의 의존 규칙을 보여 준다
+
+## 명령
+
+- 빌드: `npm run build`
+- 테스트: `npm test`
+- 책의 글 가져오기: `npm run content -- <blueprint 레포 경로>`. `content/` 는 여기서 고치지 않는다
+- 파비콘 다시 그리기: `node scripts/draw-icons.mjs`
+- 픽셀 글꼴 다시 만들기: `python3 scripts/subset-fonts.py <galmuri dist>`. 테스트가 빠진 글자를 알리면 돌린다
+- 구조 검사: `python3 <blueprint>/archcheck/archcheck.py`

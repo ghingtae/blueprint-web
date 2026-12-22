@@ -1,0 +1,69 @@
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { pagePath } from "@/handbook/adapter/inbound/links";
+import type { Handbook } from "@/handbook/application/handbook";
+import type { SearchHit } from "@/handbook/domain/search";
+
+export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; onClose: () => void; onGo: (path: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<SearchHit[]>([]);
+  const [chosen, setChosen] = useState(0);
+  const [failure, setFailure] = useState("");
+
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    handbook.search(query).then(
+      (found) => {
+        if (!current) return;
+        setHits(found);
+        setChosen(0);
+      },
+      (error: unknown) => current && setFailure(error instanceof Error ? error.message : String(error)),
+    );
+    return () => {
+      current = false;
+    };
+  }, [handbook, query]);
+
+  function move(event: KeyboardEvent) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setChosen((now) => Math.max(0, Math.min(hits.length - 1, now + (event.key === "ArrowDown" ? 1 : -1))));
+    }
+    const hit = hits[chosen];
+    if (event.key === "Enter" && hit) onGo(pagePath(hit.slug, hit.sectionId));
+  }
+
+  return (
+    <dialog ref={dialog} className="search" onClose={onClose} onClick={(event) => event.target === dialog.current && onClose()} aria-label="책 검색">
+      <input
+        type="search"
+        autoFocus
+        placeholder="포트, 유스케이스, A03"
+        aria-label="검색어"
+        aria-controls="search-hits"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={move}
+      />
+      <ul id="search-hits">
+        {hits.map((hit, index) => (
+          <li key={`${hit.slug}#${hit.sectionId}`}>
+            <a href={pagePath(hit.slug, hit.sectionId)} data-chosen={index === chosen || undefined} onClick={onClose}>
+              <strong>{hit.sectionTitle}</strong>
+              <span>{hit.pageTitle}</span>
+              <small>{hit.excerpt}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {failure && <p role="alert">검색하지 못했습니다. {failure}</p>}
+      {query.trim() && hits.length === 0 && !failure && <p className="quiet">맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요.</p>}
+    </dialog>
+  );
+}

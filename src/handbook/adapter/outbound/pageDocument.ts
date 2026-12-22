@@ -1,0 +1,76 @@
+import GithubSlugger from "github-slugger";
+import { parse as parseToml } from "smol-toml";
+import { parse as parseYaml } from "yaml";
+import type { Page, Section } from "@/handbook/domain/page";
+
+const RULES_MARK = "<!-- rules.toml -->";
+
+function plain(markdown: string): string {
+  return markdown
+    .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replaceAll(/[*`]|\|/g, " ")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+}
+
+export function parseSections(markdown: string): Section[] {
+  const slugger = new GithubSlugger();
+  const sections: Section[] = [];
+  let body: string[] = [];
+  let fenced = false;
+  const close = () => {
+    const last = sections.at(-1);
+    if (last) last.text = plain(body.join(" "));
+    body = [];
+  };
+  for (const line of markdown.split("\n")) {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    const heading = fenced ? null : /^(#{1,6}) (.+)$/.exec(line);
+    if (heading) {
+      close();
+      const title = plain(heading[2] ?? "");
+      sections.push({ id: slugger.slug(title), level: heading[1]?.length ?? 1, title, text: "" });
+    } else if (!/^\s*(```|\|?[-:| ]+\|?$)/.test(line)) {
+      body.push(line);
+    }
+  }
+  close();
+  return sections;
+}
+
+export function rulesMarkdown(toml: string): string {
+  const rules = parseToml(toml)["rule"];
+  if (!Array.isArray(rules)) throw new Error("rules.toml 에 rule 목록이 없습니다");
+  return rules
+    .map((rule) => {
+      const text = (key: string) => String(Reflect.get(Object(rule), key) ?? "");
+      return `## ${text("id")}\n\n**${text("title")}**\n\n${text("rule")}\n\n**고치는 법**: ${text("fix")}\n\n**근거**: 개발 방법론 ${text("doc")}`;
+    })
+    .join("\n\n");
+}
+
+/** MkDocs 의 접는 상자(??? note "제목")를 제목과 본문으로 푼다. */
+function unfoldDetails(markdown: string): string {
+  return markdown.replaceAll(/^\?\?\? \w+ "([^"]+)"\n((?:\n| {4}.*\n?)*)/gm, (_, title: string, body: string) =>
+    `**${title}**\n${body.replaceAll(/^ {4}/gm, "")}`,
+  );
+}
+
+export function parsePage(slug: string, raw: string, rulesToml: string): Page {
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(raw);
+  const meta: unknown = front ? parseYaml(front[1] ?? "") : {};
+  const field = (key: string) => String(Reflect.get(Object(meta), key) ?? "").trim();
+  let markdown = unfoldDetails(raw.slice(front?.[0].length ?? 0));
+  if (markdown.includes(RULES_MARK)) markdown = markdown.replace(RULES_MARK, () => rulesMarkdown(rulesToml));
+  const heading = /^\s*# (.+)\n/.exec(markdown);
+  if (heading) markdown = markdown.slice(heading[0].length);
+  return {
+    slug,
+    title: field("title") || plain(heading?.[1] ?? slug),
+    subtitle: field("subtitle"),
+    byline: [field("author"), field("date")].filter(Boolean).join(" · "),
+    abstract: field("abstract"),
+    markdown,
+    sections: parseSections(markdown),
+  };
+}

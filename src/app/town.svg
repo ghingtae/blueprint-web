@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="500" viewBox="0 0 2400 500">
+<rect width="100%" height="100%" fill="black"/>
+<defs><g id="plan">
+<defs><radialGradient id="lit" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="182" gradientTransform="translate(0 0) scale(1 1)">
+<stop offset="0.000" stop-color="#737373" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#444444" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#373737" stop-opacity="1"/>
+</radialGradient></defs>
+<defs><radialGradient id="shade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="182" gradientTransform="translate(0 0) scale(1 1)">
+<stop offset="0.000" stop-color="#424242" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#1f1f1f" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#131313" stop-opacity="1"/>
+</radialGradient></defs>
+<defs><radialGradient id="floor" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="182" gradientTransform="translate(0 0) scale(1 0.62)">
+<stop offset="0.000" stop-color="#f6f6f6" stop-opacity="1"/>
+<stop offset="0.250" stop-color="#696969" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#242424" stop-opacity="1"/>
+<stop offset="0.750" stop-color="#0c0c0c" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#050505" stop-opacity="1"/>
+</radialGradient></defs>
+<polygon fill="#282828" points="-157.62,2.75 19.05,104.75 19.05,91.00 -157.62,-11.00"/>
+<polygon fill="#141414" points="157.62,24.75 19.05,104.75 19.05,91.00 157.62,11.00"/>
+<polygon fill="url(#floor)" points="-19.05,-91.00 157.62,11.00 19.05,91.00 -157.62,-11.00"/>
+<defs><radialGradient id="core" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="109.2" gradientTransform="translate(0 0) scale(1 0.56)">
+<stop offset="0.000" stop-color="#ffffff" stop-opacity="1"/>
+<stop offset="0.250" stop-color="#e9e9e9" stop-opacity="1"/>
+<stop offset="0.500" stop-color="#4e4e4e" stop-opacity="1"/>
+<stop offset="0.750" stop-color="#161616" stop-opacity="1"/>
+<stop offset="1.000" stop-color="#060606" stop-opacity="1"/>
+</radialGradient></defs>
+<polygon fill="url(#core)" points="-19.05,-66.00 114.32,11.00 19.05,66.00 -114.32,-11.00"/>
+<polygon fill="url(#lit)" points="-40.70,-78.50 135.97,23.50 135.97,-33.50 -40.70,-135.50"/>
+<polygon fill="url(#shade)" points="157.62,11.00 135.97,23.50 135.97,-33.50 157.62,-46.00"/>
+<polygon fill="#ffffff" points="-19.05,-148.00 157.62,-46.00 135.97,-33.50 -40.70,-135.50"/>
+<polygon fill="url(#lit)" points="-135.97,-23.50 -114.32,-11.00 -114.32,-68.00 -135.97,-80.50"/>
+<polygon fill="url(#shade)" points="-19.05,-66.00 -114.32,-11.00 -114.32,-68.00 -19.05,-123.00"/>
+<polygon fill="#ffffff" points="-40.70,-135.50 -19.05,-123.00 -114.32,-68.00 -135.97,-80.50"/>
+<polygon fill="url(#lit)" points="-157.62,-11.00 -95.26,25.00 -95.26,-12.05 -157.62,-48.05"/>
+<polygon fill="url(#shade)" points="-73.61,12.50 -95.26,25.00 -95.26,-12.05 -73.61,-24.55"/>
+<polygon fill="#ffffff" points="-135.97,-60.55 -73.61,-24.55 -95.26,-12.05 -157.62,-48.05"/>
+<polygon fill="url(#lit)" points="19.05,66.00 40.70,78.50 40.70,41.45 19.05,28.95"/>
+<polygon fill="url(#shade)" points="135.97,23.50 40.70,78.50 40.70,41.45 135.97,-13.55"/>
+<polygon fill="#ffffff" points="114.32,-26.05 135.97,-13.55 40.70,41.45 19.05,28.95"/>
+<polygon fill="url(#lit)" points="-43.30,55.00 19.05,91.00 19.05,53.95 -43.30,17.95"/>
+<polygon fill="url(#shade)" points="40.70,78.50 19.05,91.00 19.05,53.95 40.70,41.45"/>
+<polygon fill="#ffffff" points="-21.65,5.45 40.70,41.45 19.05,53.95 -43.30,17.95"/>
+</g></defs>
+<use href="#plan" transform="translate(1752.24 -70.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1892.64 10.40) scale(0.6)"/>
+<use href="#plan" transform="translate(2033.04 91.40) scale(0.6)"/>
+<use href="#plan" transform="translate(2173.44 172.40) scale(0.6)"/>
+<use href="#plan" transform="translate(2313.84 253.40) scale(0.6)"/>
+<use href="#plan" transform="translate(2454.24 334.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1496.40 -85.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1636.80 -4.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1777.20 77.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1917.60 158.00) scale(0.6)"/>
+<use href="#plan" transform="translate(2058.00 239.00) scale(0.6)"/>
+<use href="#plan" transform="translate(2198.40 320.00) scale(0.6)"/>
+<use href="#plan" transform="translate(2338.80 401.00) scale(0.6)"/>
+<use href="#plan" transform="translate(2479.20 482.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1380.96 -18.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1521.36 62.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1661.76 143.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1802.16 224.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1942.56 305.60) scale(0.6)"/>
+<use href="#plan" transform="translate(2082.96 386.60) scale(0.6)"/>
+<use href="#plan" transform="translate(2223.36 467.60) scale(0.6)"/>
+<use href="#plan" transform="translate(2363.76 548.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1125.12 -32.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1265.52 48.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1405.92 129.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1546.32 210.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1686.72 291.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1827.12 372.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1967.52 453.20) scale(0.6)"/>
+<use href="#plan" transform="translate(2107.92 534.20) scale(0.6)"/>
+<use href="#plan" transform="translate(869.28 -47.20) scale(0.6)"/>
+<use href="#plan" transform="translate(1009.68 33.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1150.08 114.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1290.48 195.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1430.88 276.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1571.28 357.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1711.68 438.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1852.08 519.80) scale(0.6)"/>
+<use href="#plan" transform="translate(1992.48 600.80) scale(0.6)"/>
+<use href="#plan" transform="translate(613.44 -61.60) scale(0.6)"/>
+<use href="#plan" transform="translate(753.84 19.40) scale(0.6)"/>
+<use href="#plan" transform="translate(894.24 100.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1034.64 181.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1175.04 262.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1315.44 343.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1455.84 424.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1596.24 505.40) scale(0.6)"/>
+<use href="#plan" transform="translate(1736.64 586.40) scale(0.6)"/>
+<use href="#plan" transform="translate(357.60 -76.00) scale(0.6)"/>
+<use href="#plan" transform="translate(498.00 5.00) scale(0.6)"/>
+<use href="#plan" transform="translate(638.40 86.00) scale(0.6)"/>
+<use href="#plan" transform="translate(778.80 167.00) scale(0.6)"/>
+<use href="#plan" transform="translate(919.20 248.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1059.60 329.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1200.00 410.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1340.40 491.00) scale(0.6)"/>
+<use href="#plan" transform="translate(1480.80 572.00) scale(0.6)"/>
+<use href="#plan" transform="translate(242.16 -9.40) scale(0.6)"/>
+<use href="#plan" transform="translate(382.56 71.60) scale(0.6)"/>
+<use href="#plan" transform="translate(522.96 152.60) scale(0.6)"/>
+<use href="#plan" transform="translate(663.36 233.60) scale(0.6)"/>
+<use href="#plan" transform="translate(803.76 314.60) scale(0.6)"/>
+<use href="#plan" transform="translate(944.16 395.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1084.56 476.60) scale(0.6)"/>
+<use href="#plan" transform="translate(1224.96 557.60) scale(0.6)"/>
+<use href="#plan" transform="translate(126.72 57.20) scale(0.6)"/>
+<use href="#plan" transform="translate(267.12 138.20) scale(0.6)"/>
+<use href="#plan" transform="translate(407.52 219.20) scale(0.6)"/>
+<use href="#plan" transform="translate(547.92 300.20) scale(0.6)"/>
+<use href="#plan" transform="translate(688.32 381.20) scale(0.6)"/>
+<use href="#plan" transform="translate(828.72 462.20) scale(0.6)"/>
+<use href="#plan" transform="translate(969.12 543.20) scale(0.6)"/>
+<use href="#plan" transform="translate(11.28 123.80) scale(0.6)"/>
+<use href="#plan" transform="translate(151.68 204.80) scale(0.6)"/>
+<use href="#plan" transform="translate(292.08 285.80) scale(0.6)"/>
+<use href="#plan" transform="translate(432.48 366.80) scale(0.6)"/>
+<use href="#plan" transform="translate(572.88 447.80) scale(0.6)"/>
+<use href="#plan" transform="translate(713.28 528.80) scale(0.6)"/>
+<use href="#plan" transform="translate(853.68 609.80) scale(0.6)"/>
+<use href="#plan" transform="translate(-104.16 190.40) scale(0.6)"/>
+<use href="#plan" transform="translate(36.24 271.40) scale(0.6)"/>
+<use href="#plan" transform="translate(176.64 352.40) scale(0.6)"/>
+<use href="#plan" transform="translate(317.04 433.40) scale(0.6)"/>
+<use href="#plan" transform="translate(457.44 514.40) scale(0.6)"/>
+<use href="#plan" transform="translate(597.84 595.40) scale(0.6)"/>
+<use href="#plan" transform="translate(-79.20 338.00) scale(0.6)"/>
+<use href="#plan" transform="translate(61.20 419.00) scale(0.6)"/>
+<use href="#plan" transform="translate(201.60 500.00) scale(0.6)"/>
+<use href="#plan" transform="translate(342.00 581.00) scale(0.6)"/>
+<use href="#plan" transform="translate(-54.24 485.60) scale(0.6)"/>
+<use href="#plan" transform="translate(86.16 566.60) scale(0.6)"/>
+<defs><radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1190" gradientTransform="translate(1200 490) scale(1 0.39)">
+<stop offset="0.000" stop-color="#000000" stop-opacity="0"/>
+<stop offset="0.250" stop-color="#000000" stop-opacity="0.07"/>
+<stop offset="0.500" stop-color="#000000" stop-opacity="0.29"/>
+<stop offset="0.750" stop-color="#000000" stop-opacity="0.74"/>
+<stop offset="1.000" stop-color="#000000" stop-opacity="1"/>
+</radialGradient></defs>
+<rect width="100%" height="100%" fill="url(#fade)"/>
+</svg>

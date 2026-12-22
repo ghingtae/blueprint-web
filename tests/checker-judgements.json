@@ -1,0 +1,92 @@
+{
+  "domain": {
+    "application": "A03",
+    "inbound": "A03",
+    "outbound": "A03",
+    "infrastructure": "A03",
+    "app": "A07",
+    "sharedUi": "A07",
+    "core": null,
+    "otherContext": "A04"
+  },
+  "application": {
+    "domain": null,
+    "inbound": "A03",
+    "outbound": "A03",
+    "infrastructure": "A03",
+    "app": "A07",
+    "sharedUi": "A07",
+    "core": null,
+    "otherContext": "A04"
+  },
+  "inbound": {
+    "domain": null,
+    "application": null,
+    "outbound": "A05",
+    "infrastructure": "A03",
+    "app": "A07",
+    "sharedUi": null,
+    "core": null,
+    "otherContext": "A04"
+  },
+  "outbound": {
+    "domain": null,
+    "application": null,
+    "inbound": "A05",
+    "infrastructure": "A03",
+    "app": "A07",
+    "sharedUi": "A07",
+    "core": null,
+    "otherContext": "A04"
+  },
+  "infrastructure": {
+    "domain": null,
+    "application": null,
+    "inbound": null,
+    "outbound": null,
+    "app": "A07",
+    "sharedUi": "A07",
+    "core": null,
+    "otherContext": "A04"
+  },
+  "app": {
+    "domain": null,
+    "application": null,
+    "inbound": null,
+    "outbound": null,
+    "infrastructure": null,
+    "sharedUi": null,
+    "core": null,
+    "otherContext": null
+  },
+  "sharedUi": {
+    "domain": "A07",
+    "application": "A07",
+    "inbound": "A07",
+    "outbound": "A07",
+    "infrastructure": "A07",
+    "app": "A07",
+    "core": null,
+    "otherContext": "A07"
+  },
+  "core": {
+    "domain": "A07",
+    "application": "A07",
+    "inbound": "A07",
+    "outbound": "A07",
+    "infrastructure": "A07",
+    "app": "A07",
+    "sharedUi": "A07",
+    "otherContext": "A07"
+  },
+  "otherContext": {
+    "domain": "A04",
+    "application": "A04",
+    "inbound": "A04",
+    "outbound": "A04",
+    "infrastructure": "A04",
+    "app": "A07",
+    "sharedUi": "A07",
+    "core": null
+  }
+}
