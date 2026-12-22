@@ -7,6 +7,7 @@ import { judge } from "@/architecture/domain/dependency";
 import { PLACES, type Place } from "@/architecture/domain/place";
 import { filesIn, LANGUAGES, type Rule, type SourceFile } from "@/architecture/domain/structure";
 import { CodeBlock } from "@/shared/ui/CodeBlock";
+import { ReloadButton } from "@/shared/ui/ReloadButton";
 
 function Verdict({ from, to, rules, onEnter }: { from: Place; to: Place | null; rules: Rule[]; onEnter: (place: Place) => void }) {
   if (!to) return <p className="verdict">흰 방은 지금 있는 자리입니다. 다른 방을 누르면 그 방의 코드를 가져다 써도 되는지 알려 줍니다.</p>;
@@ -76,7 +77,12 @@ export function StructureExplorer({ loadExplorer }: { loadExplorer: LoadExplorer
         </p>
       </div>
       {state.status === "loading" && <p className="quiet">구조를 읽는 중입니다.</p>}
-      {state.status === "failed" && <p role="alert">구조를 읽지 못했습니다. {state.message}</p>}
+      {state.status === "failed" && (
+        <div role="alert">
+          <p>구조를 읽지 못했습니다. {state.message}</p>
+          <ReloadButton />
+        </div>
+      )}
       {state.status === "ready" && (
         <>
           <FloorPlan structure={state.explorer.structure} from={from} to={to} onPoint={point} />

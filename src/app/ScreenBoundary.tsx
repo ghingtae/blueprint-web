@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { homePath } from "@/handbook/adapter/inbound/links";
+import { ReloadButton } from "@/shared/ui/ReloadButton";
 
 /** 화면을 그리지 못하면 빈 화면 대신 이유와 나갈 길을 보인다. */
 export class ScreenBoundary extends Component<{ children: ReactNode }, { message: string | null }> {
@@ -17,9 +18,7 @@ export class ScreenBoundary extends Component<{ children: ReactNode }, { message
         <p>인터넷 연결을 확인하고 다시 열어 주세요.</p>
         <p className="quiet">{this.state.message}</p>
         <p>
-          <button type="button" onClick={() => location.reload()}>
-            다시 열기
-          </button>
+          <ReloadButton />
           <a href={homePath()}>첫 화면으로</a>
         </p>
       </main>

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { type Destination, scrollToDestination } from "@/app/scrollTo";
+import { readTab, writeTab } from "@/app/tabStorage";
 import { decodePath } from "@/handbook/adapter/inbound/links";
 
 // 방문 기록마다 읽던 자리를 기억한다. 새로고침해도 남게 sessionStorage 에 옮겨 둔다.
 const STORAGE = "blueprint:positions";
-const positions = new Map<string, number>(JSON.parse(sessionStorage.getItem(STORAGE) ?? "[]"));
+const positions = new Map<string, number>(JSON.parse(readTab(STORAGE) ?? "[]"));
 let entry = "";
 
 const newKey = () => `${Date.now()}-${Math.random()}`;
@@ -16,14 +18,6 @@ function destination(key: string | null): Destination {
   return location.hash ? { id: decodePath(location.hash.slice(1)) } : { y: 0 };
 }
 
-/** 키보드로 온 사람이 그 자리부터 이어서 움직이게 초점도 옮긴다. */
-function focusTarget(hash: string) {
-  const target = document.getElementById(decodePath(hash.slice(1)));
-  if (!target) return;
-  if (target.tabIndex < 0) target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-}
-
 /** 같은 사이트의 링크는 새로고침 없이 연다. */
 export function useLocation() {
   const [pathname, setPathname] = useState(location.pathname);
@@ -33,9 +27,9 @@ export function useLocation() {
     positions.set(entry, scrollY);
     entry = newKey();
     history.pushState({ key: entry }, "", target);
-    setPathname(target.pathname);
+    // 앞의 글에도 같은 id 가 있을 수 있다. 화면을 먼저 바꾸고 목적지를 찾는다.
+    flushSync(() => setPathname(target.pathname));
     scrollToDestination(destination(null));
-    if (target.hash) focusTarget(target.hash);
   }, []);
 
   useEffect(() => {
@@ -51,10 +45,12 @@ export function useLocation() {
     // popstate 때는 이미 주소가 바뀌었으므로, 떠나기 전 자리는 스크롤할 때마다 적어 둔다.
     const scrolled = () => positions.set(entry, scrollY);
     const back = (event: PopStateEvent) => {
+      flushSync(() => setPathname(location.pathname));
       arrive(event.state);
-      setPathname(location.pathname);
     };
-    const save = () => sessionStorage.setItem(STORAGE, JSON.stringify([...positions].slice(-50)));
+    const save = () => {
+      writeTab(STORAGE, JSON.stringify([...positions].slice(-50)));
+    };
     const click = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest("a") : null;

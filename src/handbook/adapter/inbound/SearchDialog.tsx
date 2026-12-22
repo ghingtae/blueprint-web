@@ -7,6 +7,7 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const [searched, setSearched] = useState("");
   const [chosen, setChosen] = useState(0);
   const [failure, setFailure] = useState("");
 
@@ -21,6 +22,7 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
         if (!current) return;
         setFailure("");
         setHits(found);
+        setSearched(query);
         setChosen(0);
       },
       (error: unknown) => current && setFailure(error instanceof Error ? error.message : String(error)),
@@ -78,7 +80,9 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
         ))}
       </ul>
       {failure && <p role="alert">검색하지 못했습니다. {failure}</p>}
-      {query.trim() && hits.length === 0 && !failure && <p className="quiet">맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요.</p>}
+      {query.trim() && hits.length === 0 && !failure && (
+        <p className="quiet">{searched === query ? "맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요." : "찾는 중입니다."}</p>
+      )}
     </dialog>
   );
 }

@@ -807,40 +807,50 @@ kbd {
   image-rendering: pixelated;
 }
 
-/* 읽는 화면 */
+/* 읽는 화면: 차례, 글, 목차 세 칸을 가는 선으로 나눈다. 칸은 화면 끝까지 이어진다. */
 .reading {
   display: grid;
-  grid-template-columns: 14rem minmax(0, 43rem) 15rem;
-  gap: clamp(2rem, 4vw, 4.5rem);
-  justify-content: center;
-  padding: 0 min(var(--edge), 2.5rem);
+  grid-template-columns: 17rem minmax(0, 1fr) 17rem;
 }
 
 .contents,
 .ruler {
   position: sticky;
-  top: 3.75rem;
+  top: calc(var(--bar) + 1px);
   align-self: start;
-  max-height: calc(100dvh - 3.75rem);
-  padding: 3rem 0 2rem;
+  height: calc(100dvh - var(--bar) - 1px);
+  padding: 2.5rem 0.75rem;
   overflow-y: auto;
-  font-size: 0.92rem;
+  font-size: 14px;
   line-height: 1.5;
   scrollbar-width: thin;
+}
+
+.ruler {
+  padding-inline: 1.5rem;
 }
 
 .contents-small {
   display: none;
 }
 
-.contents section + section,
-.contents-small section {
-  margin-top: 1.75rem;
+:is(.contents, .contents-small) section + section {
+  margin-top: 2.25rem;
+}
+
+/* 묶음 이름표. 글보다 작고 흐리게 두어 글 제목이 먼저 보이게 한다. */
+:is(.contents, .contents-small, .ruler) h2,
+.page-group {
+  color: var(--quiet);
+  font: 400 12px/1.5 var(--pixel);
 }
 
 :is(.contents, .contents-small) h2 {
-  margin-bottom: 0.4rem;
-  font-size: 0.92rem;
+  padding: 0 0.75rem 0.6rem;
+}
+
+.ruler h2 {
+  padding-bottom: 0.75rem;
 }
 
 :is(.contents, .contents-small) ul,
@@ -851,8 +861,8 @@ kbd {
 
 :is(.contents, .contents-small) a {
   display: block;
-  padding: 0.3rem 0;
-  color: var(--quiet);
+  padding: 0.4rem 0.75rem;
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -861,8 +871,9 @@ kbd {
 }
 
 :is(.contents, .contents-small) a[aria-current] {
+  background: var(--raised);
   color: var(--link);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* 목차는 눈금자다. 큰 절은 긴 눈금, 작은 절은 짧은 눈금, 읽는 자리는 굵은 눈금이다. */
@@ -873,7 +884,7 @@ kbd {
 
 .ruler a {
   display: block;
-  padding: 0.28rem 0 0.28rem 2rem;
+  padding: 0.3rem 0 0.3rem 2rem;
   color: var(--quiet);
   text-decoration: none;
 }
@@ -928,8 +939,8 @@ kbd {
   margin-top: 1rem;
 }
 
-.failed button {
-  margin-right: 1rem;
+.reload {
+  margin: 1rem 1rem 0 0;
   padding: 0.6rem 1.2rem;
   background: var(--azure);
   color: var(--on-color);
@@ -937,35 +948,59 @@ kbd {
 
 .page {
   min-width: 0;
-  padding: 3rem 0 5rem;
+  padding: 3rem clamp(1.25rem, 4vw, 4rem) 5rem;
+  border-inline: 1px solid var(--rule);
+}
+
+.page > * {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  margin-top: 0.5rem;
 }
 
 .page h1 {
-  font-size: clamp(1.9rem, 4vw, 2.75rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  flex: 1 1 20rem;
+  font-size: 3.25rem;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
 }
 
 .subtitle {
-  margin-top: 0.75rem;
-  color: var(--quiet);
-  font-size: 1.15rem;
+  margin-top: 1rem;
+  font-size: 18px;
   line-height: 1.6;
 }
 
-.page-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.5rem;
-  padding: 0.5rem 0;
-  border-block: 1px solid var(--rule);
+.byline {
+  margin-top: 0.75rem;
   color: var(--quiet);
-  font-size: 0.92rem;
+  font-size: 14px;
+}
+
+.page-title .copy {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.page-title .copy:hover {
+  border-color: var(--vermilion);
+  background: var(--vermilion);
+  color: var(--on-vermilion);
 }
 
 .copy {
-  margin-left: auto;
   padding: 0.15rem 0.5rem;
   color: var(--link);
   font-size: 0.88rem;
@@ -976,11 +1011,10 @@ kbd {
 }
 
 .abstract {
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
-.abstract summary,
-.contents-small summary {
+.abstract summary {
   color: var(--ink);
   font-weight: 650;
   cursor: pointer;
@@ -993,8 +1027,20 @@ kbd {
 
 article {
   margin-top: 2.5rem;
-  font-size: 1.0625rem;
-  line-height: 1.85;
+  line-height: 1.8;
+}
+
+/* 글 안의 링크는 글자색을 지키고 밑줄에만 색을 준다. 링크가 많아도 글이 얼룩지지 않는다. */
+article a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline 1px var(--vermilion);
+  text-underline-offset: 0.3em;
+}
+
+article a:hover {
+  color: var(--link);
+  text-decoration-thickness: 2px;
 }
 
 article > * + * {
@@ -1002,14 +1048,16 @@ article > * + * {
 }
 
 article h2 {
-  margin-top: 4rem;
-  font-size: 1.65rem;
+  margin-top: 3.75rem;
+  font-size: 1.6rem;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
 article h3 {
-  margin-top: 2.75rem;
-  font-size: 1.25rem;
+  margin-top: 2.5rem;
+  font-size: 1.2rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -1298,7 +1346,15 @@ th {
   }
 
   .reading {
-    grid-template-columns: 12rem minmax(0, 43rem);
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+
+  .page {
+    border-right: 0;
+  }
+
+  .page h1 {
+    font-size: 2.75rem;
   }
 
   .ruler {
@@ -1422,13 +1478,69 @@ th {
     display: block;
   }
 
+  /* 지금 어디인지 보이는 줄. 누르면 책 차례가 글 위로 펼쳐진다. */
   .contents-small {
+    position: sticky;
+    z-index: 1;
+    top: calc(var(--bar) + 1px);
     display: block;
     border-bottom: 1px solid var(--rule);
+    background: var(--raised);
   }
 
   .contents-small summary {
-    padding: 0.7rem 0;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    height: var(--bar);
+    padding: 0 var(--edge);
+    font-size: 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .contents-small summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* 세 줄 메뉴 표시. */
+  .contents-small summary::before {
+    flex: none;
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(currentcolor 2px, transparent 2px) 0 0 / 100% 4px;
+    content: "";
+  }
+
+  .contents-small summary strong {
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 600;
+    text-overflow: ellipsis;
+  }
+
+  .contents-small summary strong::before {
+    margin-right: 0.6rem;
+    color: var(--quiet);
+    font-weight: 400;
+    content: "›" / "";
+  }
+
+  .contents-sheet {
+    position: absolute;
+    right: 0;
+    left: 0;
+    max-height: calc(100dvh - 2 * var(--bar) - 2px);
+    padding: 1.5rem calc(var(--edge) - 0.75rem) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .contents-small a {
+    padding-block: 0.65rem;
   }
 
   .copy {
@@ -1436,20 +1548,17 @@ th {
     padding-inline: 0.75rem;
   }
 
-  .page-meta {
-    padding: 0;
+  .page h1 {
+    font-size: 2.25rem;
   }
 
-  .contents-small[open] {
-    padding-bottom: 1.25rem;
-  }
-
-  .contents-small a {
-    padding: 0.6rem 0;
+  html {
+    scroll-padding-top: 7rem;
   }
 
   .page {
-    padding-top: 2rem;
+    padding: 2rem var(--edge) 4rem;
+    border: 0;
   }
 }
 

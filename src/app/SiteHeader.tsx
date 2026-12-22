@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { homePath, pagePath } from "@/handbook/adapter/inbound/links";
 import { groupOf } from "@/handbook/domain/page";
+import { useDismiss } from "@/shared/ui/useDismiss";
 
 const MENU = [
   { label: "방법론", slug: "methodology/00-prologue" },
@@ -13,28 +14,20 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
   // 휴대폰에서만 쓴다. 더 넓으면 메뉴가 늘 보인다.
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !(event.target instanceof Element && event.target.closest(".menu-button"))) setOpen(false);
-    };
-    addEventListener("keydown", close);
-    document.addEventListener("click", close);
-    return () => {
-      removeEventListener("keydown", close);
-      document.removeEventListener("click", close);
-    };
-  }, [open]);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, button, menu, close);
 
   return (
     <header className={slug === null ? "top top-over" : "top"}>
       <a className="tile brand" href={homePath()}>
         blueprint
       </a>
-      <button type="button" className="tile menu-button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
+      <button ref={button} type="button" className="tile menu-button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         {open ? "닫기" : "메뉴"}
       </button>
-      <nav id="menu" aria-label="주요 메뉴" data-open={open || undefined}>
+      <nav ref={menu} id="menu" aria-label="주요 메뉴" data-open={open || undefined}>
         {MENU.map((item) => (
           <a className="tile" key={item.slug} href={pagePath(item.slug)} aria-current={here && here === groupOf(item.slug) ? "true" : undefined}>
             {item.label}
