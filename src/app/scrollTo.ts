@@ -5,6 +5,10 @@ const SETTLED = 1_000;
 const USER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
 
 let stop = () => {};
+let pending = false;
+
+/** 아직 목적지를 찾는 중인가. 그동안의 스크롤 위치는 읽던 자리가 아니다. */
+export const arriving = () => pending;
 
 function reach(destination: Destination): boolean {
   if ("id" in destination) {
@@ -18,7 +22,7 @@ function reach(destination: Destination): boolean {
 }
 
 /** 키보드로 온 사람이 그 자리부터 이어서 움직이게 한다. */
-function focus(id: string) {
+export function focus(id: string) {
   const target = document.getElementById(id);
   if (!target) return;
   if (target.tabIndex < 0) target.tabIndex = -1;
@@ -30,11 +34,11 @@ export function scrollToDestination(destination: Destination) {
   stop();
   const began = performance.now();
   let deadline = Date.now() + GIVE_UP;
-  let reached = false;
+  pending = true;
   const adjust = () => {
     if (Date.now() > deadline) return stop();
-    if (reach(destination) && !reached) {
-      reached = true;
+    if (reach(destination) && pending) {
+      pending = false;
       deadline = Date.now() + SETTLED;
       if ("id" in destination) focus(destination.id);
     }
@@ -45,6 +49,7 @@ export function scrollToDestination(destination: Destination) {
     if (event.timeStamp > began) stop();
   };
   stop = () => {
+    pending = false;
     observer.disconnect();
     for (const type of USER_MOVES) removeEventListener(type, moved);
     stop = () => {};

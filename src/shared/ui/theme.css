@@ -1368,9 +1368,9 @@ th {
   text-decoration: none;
 }
 
-/* 위로 옮길 때 고른 줄이 입력창에 가리지 않게 한다. */
+/* 고른 줄이 위의 입력창과 아래의 안내에 가리지 않게 한다. */
 .search li a {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-block: 4.5rem 3rem;
 }
 
 .search li strong {
@@ -1397,9 +1397,44 @@ th {
   padding: 1rem 1.25rem;
 }
 
+.search mark {
+  background: none;
+  color: var(--link);
+}
+
+.search .search-keys {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.6rem 1.25rem;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.search-keys > :last-child {
+  margin-left: auto;
+}
+
+.search-keys kbd {
+  margin: 0;
+  padding: 0.1rem 0.35rem;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* 자판이 없는 기기에는 자판 안내를 보이지 않는다. */
+@media (hover: none) {
+  .search .search-keys {
+    display: none;
+  }
+}
+
 /*
  * 화면은 셋이다. 위의 규칙은 PC(1200px 이상)이고, 아래에서 태블릿(810~1199px)과 휴대폰(809px 이하)을 고친다.
- * 다른 폭에서 나누지 않는다.
+ * 글 화면의 차례만 1023px 이하에서 서랍으로 바꾼다. 그 밖의 폭에서는 나누지 않는다.
  */
 @media (max-width: 1199px) {
   :root {

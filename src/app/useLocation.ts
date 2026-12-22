@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { type Destination, scrollToDestination } from "@/app/scrollTo";
+import { arriving, type Destination, focus, scrollToDestination } from "@/app/scrollTo";
 import { readTab, writeTab } from "@/app/tabStorage";
 import { decodePath } from "@/handbook/adapter/inbound/links";
 
@@ -19,6 +19,11 @@ function destination(key: string | null): Destination {
   return location.hash ? { id: decodePath(location.hash.slice(1)) } : { y: 0 };
 }
 
+/** 목적지에 닿기 전의 위치를 적으면 다음에 돌아왔을 때 그 절로 가지 못한다. */
+function remember() {
+  if (!arriving()) positions.set(entry, scrollY);
+}
+
 /** 새 화면은 처음부터 읽는다. 키보드의 다음 Tab 이 앞 화면의 링크가 아니라 맨 위에서 시작하게 한다. */
 const focusStart = () => document.getElementById("start")?.focus({ preventScroll: true });
 
@@ -34,7 +39,7 @@ export function useLocation() {
 
   const go = useCallback((path: string) => {
     const target = new URL(path, location.href);
-    positions.set(entry, scrollY);
+    remember();
     entry = newKey();
     history.pushState({ key: entry }, "", target);
     show(target.pathname);
@@ -53,11 +58,13 @@ export function useLocation() {
     arrive(history.state);
 
     // popstate 때는 이미 주소가 바뀌었으므로, 떠나기 전 자리는 스크롤할 때마다 적어 둔다.
-    const scrolled = () => positions.set(entry, scrollY);
     const back = (event: PopStateEvent) => {
       const moved = shown !== location.pathname;
+      // 검색창이나 차례 서랍이 바뀐 화면을 가리지 않게 한다.
+      for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) dialog.close();
       show(location.pathname);
-      if (moved) focusStart();
+      if (moved || !location.hash) focusStart();
+      else focus(decodePath(location.hash.slice(1)));
       arrive(event.state);
     };
     const save = () => {
@@ -70,12 +77,12 @@ export function useLocation() {
       event.preventDefault();
       go(link.href);
     };
-    addEventListener("scroll", scrolled, { passive: true });
+    addEventListener("scroll", remember, { passive: true });
     addEventListener("popstate", back);
     addEventListener("pagehide", save);
     document.addEventListener("click", click);
     return () => {
-      removeEventListener("scroll", scrolled);
+      removeEventListener("scroll", remember);
       removeEventListener("popstate", back);
       removeEventListener("pagehide", save);
       document.removeEventListener("click", click);

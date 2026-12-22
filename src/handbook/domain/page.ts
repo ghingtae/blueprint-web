@@ -82,3 +82,13 @@ export function resolveLink(fromSlug: string, href: string): { slug: string; has
   }
   return { slug: segments.join("/"), hash };
 }
+
+/** 차례에 적힌 이름. 글의 큰 제목과 다를 수 있다. */
+export function contentsTitle(slug: string): string {
+  return groupOf(slug)?.pages.find((page) => page.slug === slug)?.title ?? "";
+}
+
+/** 제목과 요약까지 담은 글 전체. */
+export function wholeText({ title, subtitle, byline, abstract, markdown }: Page): string {
+  return [`# ${title}`, subtitle, byline, abstract, markdown.trim()].filter(Boolean).join("\n\n");
+}

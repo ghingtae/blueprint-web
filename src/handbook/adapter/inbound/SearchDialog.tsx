@@ -1,7 +1,11 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { pagePath } from "@/handbook/adapter/inbound/links";
 import type { Handbook } from "@/handbook/application/handbook";
-import type { SearchHit } from "@/handbook/domain/search";
+import { type SearchHit, splitByMatch } from "@/handbook/domain/search";
+
+function Marked({ text, query }: { text: string; query: string }) {
+  return splitByMatch(text, query).map((part, index) => (part.matched ? <mark key={index}>{part.text}</mark> : part.text));
+}
 
 export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; onClose: () => void; onGo: (path: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -72,9 +76,9 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
               data-chosen={index === chosen || undefined}
               onClick={onClose}
             >
-              <strong>{hit.sectionTitle}</strong>
+              <strong><Marked text={hit.sectionTitle} query={searched} /></strong>
               <span>{hit.pageTitle}</span>
-              <small>{hit.excerpt}</small>
+              <small><Marked text={hit.excerpt} query={searched} /></small>
             </a>
           </li>
         ))}
@@ -83,6 +87,22 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
       {query.trim() && hits.length === 0 && !failure && (
         <p className="quiet">{searched === query ? "맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요." : "찾는 중입니다."}</p>
       )}
+      {hits.length > 0 && (
+        <p className="search-keys" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd> <kbd>↓</kbd> 고르기
+          </span>
+          <span>
+            <kbd>Enter</kbd> 열기
+          </span>
+          <span>
+            <kbd>Esc</kbd> 닫기
+          </span>
+        </p>
+      )}
+      <span className="hidden-text" role="status">
+        {hits.length > 0 && `찾은 절 ${hits.length}개를 보입니다. 위아래 화살표로 고르고 Enter로 엽니다.`}
+      </span>
     </dialog>
   );
 }

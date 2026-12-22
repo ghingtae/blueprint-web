@@ -5,7 +5,7 @@ import { ContentsDrawer } from "@/handbook/adapter/inbound/ContentsDrawer";
 import { pagePath } from "@/handbook/adapter/inbound/links";
 import { useCurrentSection, usePageViewModel } from "@/handbook/adapter/inbound/usePageViewModel";
 import type { Handbook } from "@/handbook/application/handbook";
-import { groupOf, neighbors, type Page } from "@/handbook/domain/page";
+import { groupOf, neighbors, type Page, wholeText } from "@/handbook/domain/page";
 import { CopyButton } from "@/shared/ui/CopyButton";
 import { ReloadButton } from "@/shared/ui/ReloadButton";
 
@@ -28,7 +28,7 @@ function PageView({ page }: { page: Page }) {
           <p className="page-group">{groupOf(page.slug)?.title}</p>
           <div className="page-title">
             <h1>{joined(page.title)}</h1>
-            <CopyButton text={`# ${page.title}\n\n${page.markdown}`} label="글 전체 복사" />
+            <CopyButton text={wholeText(page)} label="글 전체 복사" />
           </div>
           {page.subtitle && <p className="subtitle">{page.subtitle}</p>}
           {page.byline && <p className="byline">{page.byline}</p>}
@@ -84,7 +84,8 @@ export function ReadScreen({ handbook, slug }: { handbook: Handbook; slug: strin
       {state.status === "ready" ? (
         <PageView key={state.page.slug} page={state.page} />
       ) : (
-        <main className="page" id="main">
+        // 여는 동안에는 id 를 비워 둔다. 본문으로 건너뛴 초점이 곧 사라질 자리에 앉지 않고 글을 기다린다.
+        <main className="page" id={state.status === "loading" ? undefined : "main"}>
           {state.status === "loading" && <p className="quiet">글을 여는 중입니다.</p>}
           {state.status === "missing" && <h1>이 주소에는 글이 없습니다</h1>}
           {state.status === "failed" && (

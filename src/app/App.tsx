@@ -46,7 +46,7 @@ export function App() {
         <HomeScreen />
       ) : (
         <ScreenBoundary>
-          <Suspense fallback={<main className="page" id="main" />}>
+          <Suspense fallback={<main className="page" />}>
             <ReadScreen handbook={handbook} slug={slug} />
           </Suspense>
         </ScreenBoundary>

@@ -4,8 +4,9 @@ import { LAYERS } from "@/architecture/domain/place";
 import { filesIn, LANGUAGES } from "@/architecture/domain/structure";
 import { loadExplorer } from "@/architecture/infrastructure/assembly";
 import { slugFromPath } from "@/handbook/adapter/inbound/links";
-import { CONTENTS, pageSlug, resolveLink } from "@/handbook/domain/page";
+import { CONTENTS, pageSlug, resolveLink, wholeText } from "@/handbook/domain/page";
 import { QUESTIONS } from "@/handbook/domain/question";
+import { splitByMatch } from "@/handbook/domain/search";
 import { handbook } from "@/handbook/infrastructure/assembly";
 
 describe("구조 탐색기", () => {
@@ -97,4 +98,33 @@ describe("픽셀 글꼴", () => {
     const missing = [...new Set(written.match(/[가-힣]/g))].filter((char) => !kept.has(char));
     expect(missing, "scripts/subset-fonts.py 를 다시 돌린다").toEqual([]);
   });
+});
+
+describe("찾은 낱말 표시", () => {
+  const matched = (text: string, query: string) => splitByMatch(text, query).filter((part) => part.matched).map((part) => part.text);
+
+  it("대소문자를 가리지 않고 원래 글자 그대로 나눈다", () => {
+    expect(matched("Port 와 port, 포트", "port 포트")).toEqual(["Port", "port", "포트"]);
+    expect(splitByMatch("core/types", "core").map((part) => part.text).join("")).toBe("core/types");
+  });
+
+  it("정규식 기호와 빈 검색어를 글자로 다룬다", () => {
+    expect(matched("a.b(c) axb", "a.b(c)")).toEqual(["a.b(c)"]);
+    expect(matched("글", " ")).toEqual([]);
+  });
+});
+
+describe("차례의 이름", () => {
+  it.each(CONTENTS.flatMap((group) => group.pages))("$title 로 찾으면 그 글이 맨 앞에 나온다", async ({ slug, title }) => {
+    expect((await handbook.search(title))[0]?.slug).toBe(slug);
+  });
+});
+
+it("글 전체 복사에 부제와 요약도 들어 있다", async () => {
+  const page = await handbook.readPage("methodology/01-clean-architecture");
+  if (!page) throw new Error("글이 없습니다");
+  for (const part of [page.title, page.subtitle, page.byline, page.abstract]) {
+    expect(part).toBeTruthy();
+    expect(wholeText(page)).toContain(part);
+  }
 });
