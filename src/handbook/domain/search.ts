@@ -17,25 +17,40 @@ export function splitByMatch(text: string, query: string): { text: string; match
     .filter((part) => part.text);
 }
 
-/** 낱말이 모두 들어 있는 절을 찾는다. 제목에 든 것이 본문에 든 것보다 앞선다. */
+type Entry = { id: string; title: string; text: string; level: number };
+
+/** 글 자체도 한 자리로 찾는다. 이름은 차례의 이름이고, 본문은 부제와 요약과 첫 절 앞의 글이다. */
+function entriesOf(page: Page): Entry[] {
+  const opening = page.sections.find((section) => section.id === "")?.text ?? "";
+  const text = [page.subtitle, page.abstract, opening].filter(Boolean).join(" ").replaceAll(/\s+/g, " ");
+  return [
+    { id: "", title: contentsTitle(page.slug) || page.title, text, level: 1 },
+    ...page.sections.filter((section) => section.id !== ""),
+  ];
+}
+
+/**
+ * 낱말이 모두 들어 있는 글과 절을 찾는다. 제목에 든 것이 본문에 든 것보다 앞선다.
+ * 절은 글 이름의 도움을 받되("rust 폴더") 낱말 하나는 스스로 담고 있어야 한다. 글 이름만 맞으면 글만 나온다.
+ */
 export function searchPages(pages: Page[], query: string, limit = 12): SearchHit[] {
   const words = wordsOf(query);
   if (words.length === 0) return [];
   const found: { score: number; hit: SearchHit }[] = [];
   for (const page of pages) {
-    const names = `${contentsTitle(page.slug)} ${page.title}`;
-    for (const [index, section] of page.sections.entries()) {
-      const title = `${names} ${section.title}`.toLowerCase();
-      // 글 이름으로 찾으면 그 글의 첫 절이 앞에 온다.
-      const heading = index === 0 ? title : section.title.toLowerCase();
-      const text = section.text.toLowerCase();
-      if (!words.every((word) => title.includes(word) || text.includes(word))) continue;
-      const inTitle = words.filter((word) => heading.includes(word)).length;
-      const at = Math.max(0, text.indexOf(words[0] ?? "") - AROUND);
-      const excerpt = `${at > 0 ? "…" : ""}${section.text.slice(at, at + AROUND * 3).trim()}`;
+    const names = `${contentsTitle(page.slug)} ${page.title}`.toLowerCase();
+    for (const entry of entriesOf(page)) {
+      const title = entry.id === "" ? names : entry.title.toLowerCase();
+      const text = entry.text.toLowerCase();
+      const own = words.filter((word) => title.includes(word) || text.includes(word));
+      if (own.length === 0 || !words.every((word) => own.includes(word) || names.includes(word))) continue;
+      const inTitle = words.filter((word) => title.includes(word)).length;
+      const first = words.find((word) => text.includes(word)) ?? "";
+      const at = Math.max(0, text.indexOf(first) - AROUND);
+      const excerpt = `${at > 0 ? "…" : ""}${entry.text.slice(at, at + AROUND * 3).trim()}`;
       found.push({
-        score: inTitle * 10 - section.level,
-        hit: { slug: page.slug, pageTitle: page.title, sectionId: section.id, sectionTitle: section.title, excerpt },
+        score: inTitle * 10 - entry.level,
+        hit: { slug: page.slug, pageTitle: page.title, sectionId: entry.id, sectionTitle: entry.title, excerpt },
       });
     }
   }

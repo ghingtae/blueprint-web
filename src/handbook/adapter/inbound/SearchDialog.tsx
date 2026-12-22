@@ -50,6 +50,9 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
     if (event.key === "Enter" && hit) onGo(pagePath(hit.slug, hit.sectionId));
   }
 
+  const empty = query.trim() !== "" && hits.length === 0 && !failure;
+  const nothing = empty && (searched === query ? "맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요." : "찾는 중입니다.");
+
   return (
     <dialog ref={dialog} className="search" onClose={onClose} onClick={(event) => event.target === dialog.current && onClose()} aria-label="책 검색">
       <input
@@ -65,7 +68,7 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={move}
       />
-      <ul id="search-hits" role="listbox" aria-label="찾은 절">
+      <ul id="search-hits" role="listbox" aria-label="찾은 곳">
         {hits.map((hit, index) => (
           <li key={`${hit.slug}#${hit.sectionId}`} role="presentation">
             <a
@@ -77,15 +80,19 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
               onClick={onClose}
             >
               <strong><Marked text={hit.sectionTitle} query={searched} /></strong>
-              <span>{hit.pageTitle}</span>
+              <span>
+                <Marked text={hit.pageTitle} query={searched} />
+              </span>
               <small><Marked text={hit.excerpt} query={searched} /></small>
             </a>
           </li>
         ))}
       </ul>
       {failure && <p role="alert">검색하지 못했습니다. {failure}</p>}
-      {query.trim() && hits.length === 0 && !failure && (
-        <p className="quiet">{searched === query ? "맞는 글이 없습니다. 더 짧은 낱말로 찾아보세요." : "찾는 중입니다."}</p>
+      {nothing && (
+        <p className="quiet" aria-hidden="true">
+          {nothing}
+        </p>
       )}
       {hits.length > 0 && (
         <p className="search-keys" aria-hidden="true">
@@ -101,7 +108,7 @@ export function SearchDialog({ handbook, onClose, onGo }: { handbook: Handbook; 
         </p>
       )}
       <span className="hidden-text" role="status">
-        {hits.length > 0 && `찾은 절 ${hits.length}개를 보입니다. 위아래 화살표로 고르고 Enter로 엽니다.`}
+        {hits.length > 0 ? `찾은 곳 ${hits.length}개를 보입니다. 위아래 화살표로 고르고 Enter로 엽니다.` : nothing}
       </span>
     </dialog>
   );

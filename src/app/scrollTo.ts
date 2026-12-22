@@ -5,10 +5,15 @@ const SETTLED = 1_000;
 const USER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
 
 let stop = () => {};
-let pending = false;
+let chasing = false;
+let settled = true;
 
-/** 아직 목적지를 찾는 중인가. 그동안의 스크롤 위치는 읽던 자리가 아니다. */
-export const arriving = () => pending;
+/** 지금 위치가 읽던 자리인가. 목적지에 닿았거나 사람이 직접 스크롤했을 때만 그렇다. 누르기만 한 것은 스크롤이 아니다. */
+export const isReadingPlace = () => settled;
+
+export function noteScroll() {
+  if (!chasing) settled = true;
+}
 
 function reach(destination: Destination): boolean {
   if ("id" in destination) {
@@ -22,9 +27,7 @@ function reach(destination: Destination): boolean {
 }
 
 /** 키보드로 온 사람이 그 자리부터 이어서 움직이게 한다. */
-export function focus(id: string) {
-  const target = document.getElementById(id);
-  if (!target) return;
+function focus(target: HTMLElement) {
   if (target.tabIndex < 0) target.tabIndex = -1;
   target.focus({ preventScroll: true });
 }
@@ -34,13 +37,15 @@ export function scrollToDestination(destination: Destination) {
   stop();
   const began = performance.now();
   let deadline = Date.now() + GIVE_UP;
-  pending = true;
+  chasing = true;
+  settled = false;
   const adjust = () => {
     if (Date.now() > deadline) return stop();
-    if (reach(destination) && pending) {
-      pending = false;
+    if (reach(destination) && !settled) {
+      settled = true;
       deadline = Date.now() + SETTLED;
-      if ("id" in destination) focus(destination.id);
+      const target = "id" in destination && document.getElementById(destination.id);
+      if (target) focus(target);
     }
   };
   const observer = new ResizeObserver(adjust);
@@ -49,7 +54,7 @@ export function scrollToDestination(destination: Destination) {
     if (event.timeStamp > began) stop();
   };
   stop = () => {
-    pending = false;
+    chasing = false;
     observer.disconnect();
     for (const type of USER_MOVES) removeEventListener(type, moved);
     stop = () => {};
@@ -57,4 +62,16 @@ export function scrollToDestination(destination: Destination) {
   for (const type of USER_MOVES) addEventListener(type, moved, { passive: true });
   adjust();
   observer.observe(document.body);
+}
+
+const READING_LINE = 140;
+
+/** 지금 읽는 절에 초점을 둔다. 첫 절보다 위면 false. */
+export function focusReadingPlace(): boolean {
+  const passed = [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section)[id]")].filter(
+    (place) => place.getBoundingClientRect().top < READING_LINE,
+  );
+  const place = passed.at(-1);
+  if (place) focus(place);
+  return place !== undefined;
 }

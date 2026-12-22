@@ -116,7 +116,12 @@ describe("찾은 낱말 표시", () => {
 
 describe("차례의 이름", () => {
   it.each(CONTENTS.flatMap((group) => group.pages))("$title 로 찾으면 그 글이 맨 앞에 나온다", async ({ slug, title }) => {
-    expect((await handbook.search(title))[0]?.slug).toBe(slug);
+    const hits = await handbook.search(title);
+    expect(hits[0]).toMatchObject({ slug, sectionId: "", sectionTitle: title });
+    for (const hit of hits) {
+      const shown = [hit.sectionTitle, hit.pageTitle, hit.excerpt].flatMap((text) => splitByMatch(text, title));
+      expect(shown.some((part) => part.matched), `${hit.slug}#${hit.sectionId}`).toBe(true);
+    }
   });
 });
 
@@ -127,4 +132,11 @@ it("글 전체 복사에 부제와 요약도 들어 있다", async () => {
     expect(part).toBeTruthy();
     expect(wholeText(page)).toContain(part);
   }
+});
+
+it("글 이름만 맞으면 글 하나만 나오고, 부제와 요약으로도 찾는다", async () => {
+  expect(await handbook.search("0편")).toHaveLength(1);
+  expect((await handbook.search("옛이야기"))[0]?.slug).toBe("methodology/00-prologue");
+  expect((await handbook.search("코드를 작성하는 시간보다"))[0]?.slug).toBe("methodology/01-clean-architecture");
+  expect((await handbook.search("rust 폴더")).some((hit) => hit.slug === "languages/rust" && hit.sectionTitle === "폴더")).toBe(true);
 });
