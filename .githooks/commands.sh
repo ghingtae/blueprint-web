@@ -12,5 +12,7 @@ run_tests() {
 }
 
 build() {
+  # package.json 과 lock 이 어긋나면 배포의 npm ci 가 실패한다.
+  npm ci --dry-run --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null
   npm run build
 }
