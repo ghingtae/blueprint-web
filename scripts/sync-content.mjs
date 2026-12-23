@@ -4,7 +4,7 @@ import { cpSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { writeFigureSizes } from "./figure-sizes.ts";
 
-const blueprint = process.argv[2] ?? "../blueprint";
+const blueprint = process.argv[2] ?? "../tool-rust-blueprint-bcode";
 const docs = join(blueprint, "Docs");
 statSync(join(blueprint, "rules/rules.toml"));
 
