@@ -1,4 +1,4 @@
-# blueprint-web
+# frontend-react-blueprint-book
 
 blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 
