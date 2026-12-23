@@ -1,0 +1,118 @@
+{
+  "ca_1_layers.svg": {
+    "width": 1000,
+    "height": 560
+  },
+  "ca_2_platform_folders.svg": {
+    "width": 1000,
+    "height": 442
+  },
+  "ca_3_place_order_flow.svg": {
+    "width": 1000,
+    "height": 600
+  },
+  "ddd_1_context_map.svg": {
+    "width": 1000,
+    "height": 625
+  },
+  "ddd_2_event_timeline.svg": {
+    "width": 1000,
+    "height": 450
+  },
+  "ddd_3_order_aggregate.svg": {
+    "width": 1000,
+    "height": 660
+  },
+  "ds_1_layers.svg": {
+    "width": 1000,
+    "height": 470
+  },
+  "ds_2_token_flow.svg": {
+    "width": 1000,
+    "height": 560
+  },
+  "ds_3_process.svg": {
+    "width": 1000,
+    "height": 420
+  },
+  "ds_ex_10_baemin_fonts.png": {
+    "width": 1491,
+    "height": 921
+  },
+  "ds_ex_1_shadcn_card.png": {
+    "width": 832,
+    "height": 776
+  },
+  "ds_ex_2_shadcn_bar_charts.png": {
+    "width": 2688,
+    "height": 806
+  },
+  "ds_ex_3_shadcn_dashboard.png": {
+    "width": 2672,
+    "height": 2060
+  },
+  "ds_ex_4_lucide_icons.png": {
+    "width": 2224,
+    "height": 788
+  },
+  "ds_ex_5_material_symbols.png": {
+    "width": 1653,
+    "height": 626
+  },
+  "ds_ex_6_m3_compose_components.png": {
+    "width": 1710,
+    "height": 429
+  },
+  "ds_ex_7_nowinandroid.png": {
+    "width": 1470,
+    "height": 642
+  },
+  "ds_ex_8_happyegg_story.png": {
+    "width": 1200,
+    "height": 1150
+  },
+  "ds_ex_9_happyegg_details.png": {
+    "width": 1430,
+    "height": 420
+  },
+  "p0_1_human_computers.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_2_jacquard_loom.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_3_moth_logbook.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_4_punch_cards.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_5_one_person_many_roles.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_6_two_cities.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "p0_7_ai_inspector.jpg": {
+    "width": 1200,
+    "height": 800
+  },
+  "sdd_1_flow.svg": {
+    "width": 1000,
+    "height": 380
+  },
+  "sdd_2_traceability.svg": {
+    "width": 1000,
+    "height": 420
+  },
+  "sdd_3_phases.svg": {
+    "width": 1000,
+    "height": 460
+  }
+}

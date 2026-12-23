@@ -2,6 +2,7 @@
 // 사용법: npm run content -- <blueprint 레포 경로>
 import { cpSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { writeFigureSizes } from "./figure-sizes.ts";
 
 const blueprint = process.argv[2] ?? "../blueprint";
 const docs = join(blueprint, "Docs");
@@ -15,3 +16,4 @@ cpSync(docs, "content", {
 });
 cpSync(join(blueprint, "rules/rules.toml"), "content/rules.toml");
 cpSync(join(docs, "methodology/Figures"), "public/figures", { recursive: true });
+writeFigureSizes();

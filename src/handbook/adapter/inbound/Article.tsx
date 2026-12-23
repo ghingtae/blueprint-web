@@ -2,12 +2,15 @@ import { memo } from "react";
 import Markdown, { type Components } from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import FIGURE_SIZES from "@/handbook/adapter/inbound/figureSizes.json";
 import { figurePath, homePath, pagePath } from "@/handbook/adapter/inbound/links";
 import { type Page, resolveLink } from "@/handbook/domain/page";
 import { CodeBlock } from "@/shared/ui/CodeBlock";
 
 /** 다크에서 뒤집어 보일 선 그림인가. 토큰 그림에는 실제 색 견본이 있어 뒤집으면 내용이 틀린다. */
 const invertible = (name: string) => name.endsWith(".svg") && name !== "ds_2_token_flow.svg";
+
+const sizeOf = (name: string) => (FIGURE_SIZES as Record<string, { width: number; height: number }>)[name];
 
 function components(slug: string): Components {
   return {
@@ -20,7 +23,7 @@ function components(slug: string): Components {
       const name = typeof src === "string" ? (src.split("/").at(-1) ?? "") : "";
       return (
         <span className="figure">
-          <img className={invertible(name) ? "drawing" : undefined} src={figurePath(name)} alt={alt ?? ""} loading="lazy" />
+          <img className={invertible(name) ? "drawing" : undefined} src={figurePath(name)} {...sizeOf(name)} alt={alt ?? ""} loading="lazy" />
           {alt && <span className="caption">{alt}</span>}
         </span>
       );

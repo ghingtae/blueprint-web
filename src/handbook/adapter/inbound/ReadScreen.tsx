@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Article } from "@/handbook/adapter/inbound/Article";
 import { Contents } from "@/handbook/adapter/inbound/Contents";
 import { ContentsDrawer } from "@/handbook/adapter/inbound/ContentsDrawer";
@@ -13,6 +13,9 @@ import { ReloadButton } from "@/shared/ui/ReloadButton";
 // 한글은 낱말 안에서 줄을 바꾸지 않지만 닫는 괄호 뒤는 예외다. "(SDD)과"가 갈라지지 않게 붙인다.
 const joined = (title: string) => title.replace(/\)(?=[가-힣])/g, ")\u2060");
 
+/** 읽는 절의 앞뒤 절도 보이게 목차의 끝에서 이만큼 띄운다. */
+const EDGE = 48;
+
 function PageView({ page }: { page: Page }) {
   const outline = page.sections.filter((section) => section.level === 2 || section.level === 3);
   const current = useCurrentSection(outline.map((section) => section.id));
@@ -21,6 +24,18 @@ function PageView({ page }: { page: Page }) {
   useEffect(() => {
     document.title = `${page.title} · blueprint`;
   }, [page]);
+
+  // 목차가 길면 읽는 절이 목차 밖에 있을 수 있다. 화면은 두고 목차만 움직인다.
+  const contents = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = contents.current?.getBoundingClientRect();
+    const item = contents.current?.querySelector("[aria-current]")?.getBoundingClientRect();
+    if (!box || !item) return;
+    const above = item.top - EDGE - box.top;
+    const below = item.bottom + EDGE - box.bottom;
+    if (above < 0) contents.current?.scrollBy(0, above);
+    else if (below > 0) contents.current?.scrollBy(0, below);
+  }, [current]);
 
   return (
     <>
@@ -66,7 +81,7 @@ function PageView({ page }: { page: Page }) {
           <a href="https://github.com/ghingtae/blueprint">GitHub</a>
         </footer>
       </main>
-      <nav className="outline" aria-label="이 글의 목차">
+      <nav ref={contents} className="outline" aria-label="이 글의 목차">
         <h2>이 글의 목차</h2>
         <ol>
           {outline.map((section) => (

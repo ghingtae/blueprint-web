@@ -17,6 +17,7 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 - 빌드: `npm run build`
 - 테스트: `npm test`
 - 책의 글 가져오기: `npm run content -- <blueprint 레포 경로>`. `content/` 는 여기서 고치지 않는다
+- 그림 크기 다시 적기: `node scripts/figure-sizes.ts`. 글을 가져올 때는 저절로 돈다
 - 파비콘 다시 그리기: `node scripts/draw-icons.mjs`
 - 픽셀 글꼴 다시 만들기: `python3 scripts/subset-fonts.py <galmuri dist>`. 테스트가 빠진 글자를 알리면 돌린다
 - 구조 검사: `python3 <blueprint>/archcheck/archcheck.py`

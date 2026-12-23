@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LAYERS } from "@/architecture/domain/place";
 import { filesIn, LANGUAGES } from "@/architecture/domain/structure";
 import { loadExplorer } from "@/architecture/infrastructure/assembly";
+import FIGURE_SIZES from "@/handbook/adapter/inbound/figureSizes.json";
 import { slugFromPath } from "@/handbook/adapter/inbound/links";
 import { CONTENTS, pageSlug, resolveLink, wholeText } from "@/handbook/domain/page";
 import { QUESTIONS } from "@/handbook/domain/question";
@@ -166,4 +167,9 @@ it.each([
   for (const path of ["/", "/index", "/index.html", "//", "/foo", "/foo/", "/read/", "/read/languages/rust", "/read/languages/rust.html"]) {
     expect(open(path), path).toEqual({ screen: slugFromPath(path) === null ? "home" : "read", theme });
   }
+});
+
+it("그림마다 적어 둔 크기가 실제 크기와 같다", async () => {
+  const { figureSizes } = await import("../scripts/figure-sizes.ts");
+  expect(FIGURE_SIZES, "node scripts/figure-sizes.ts 를 다시 돌린다").toEqual(figureSizes());
 });
