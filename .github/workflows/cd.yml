@@ -1,0 +1,17 @@
+name: cd
+
+# main 에 합치면 저절로 공개 사이트에 배포한다. 환경이 공개 사이트 하나뿐이라 develop 은 배포하지 않는다.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/_deploy.yml
