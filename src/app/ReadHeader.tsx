@@ -19,7 +19,7 @@ export function ReadHeader({ slug, onSearch }: { slug: string; onSearch: () => v
           <Icon name="cube" size={20} />
           blueprint
         </a>
-        <button type="button" className="docs-search" onClick={onSearch}>
+        <button type="button" className="docs-search" aria-label="검색" onClick={onSearch}>
           <Icon name="search" />
           <span>검색</span>
           <kbd>⌘K</kbd>

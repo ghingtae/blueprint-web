@@ -158,7 +158,7 @@ it.each([
   { stored: "system", systemLight: true, theme: "light" },
   { stored: "system", systemLight: false, theme: "dark" },
 ])("그려지기 전에 $stored 를 읽으면 $theme 로 연다 (시스템 라이트: $systemLight)", ({ stored, systemLight, theme }) => {
-  const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync("index.html", "utf8"))?.[1] ?? "";
+  const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync("index.html", "utf8"))?.[1]?.replace("%BASE_URL%", "/") ?? "";
   const open = (pathname: string) => {
     const dataset: Record<string, string> = {};
     const localStorage = { getItem: (key: string) => (key === THEME_KEY ? stored : null) };
@@ -166,6 +166,7 @@ it.each([
     new Function(...names, script)({ documentElement: { dataset } }, localStorage, () => ({ matches: systemLight }), { pathname });
     return dataset;
   };
-  expect(open("/blueprint-web/read/languages/rust")).toEqual({ screen: "read", theme });
-  expect(open("/blueprint-web/")).toEqual({ screen: "home", theme });
+  for (const path of ["/", "/index", "/index.html", "/foo", "/foo/", "/read/", "/read/languages/rust", "/read/languages/rust.html"]) {
+    expect(open(path), path).toEqual({ screen: slugFromPath(path) === null ? "home" : "read", theme });
+  }
 });

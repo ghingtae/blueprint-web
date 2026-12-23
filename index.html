@@ -12,7 +12,8 @@
           theme = localStorage.getItem("blueprint:theme");
         } catch {}
         const light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
-        const home = location.pathname.endsWith("/") && !location.pathname.includes("/read/");
+        // links.ts 의 slugFromPath 와 같은 주소를 첫 화면으로 본다.
+        const home = /^(index(\.html)?)?\/?$/.test(location.pathname.slice("%BASE_URL%".length));
         document.documentElement.dataset.screen = home ? "home" : "read";
         document.documentElement.dataset.theme = light ? "light" : "dark";
       })();

@@ -939,6 +939,11 @@ kbd {
   display: flex;
 }
 
+/* 이름이 없는 단추는 체크 표시도 없다. 고른 것을 색만으로 알리지 않는다. */
+.themes:not(.themes-named) button[aria-pressed="true"] {
+  background: var(--raised);
+}
+
 .themes button[aria-pressed="true"] {
   color: var(--link);
 }
@@ -1168,8 +1173,8 @@ html:has(.drawer[open]) {
 .reload {
   margin: 1rem 1rem 0 0;
   padding: 0.6rem 1.2rem;
-  background: var(--vermilion);
-  color: var(--on-vermilion);
+  background: var(--azure);
+  color: var(--on-color);
 }
 
 .page {
@@ -1635,6 +1640,9 @@ th {
   }
 
   .top nav[data-open] {
+    --paper: var(--chalk);
+    --ink: var(--sheet);
+
     display: grid;
   }
 

@@ -1,4 +1,4 @@
-import { READING_LINE } from "@/handbook/adapter/inbound/usePageViewModel";
+import { readingLine } from "@/handbook/adapter/inbound/usePageViewModel";
 
 /** 읽던 자리. open 은 펼쳐 둔 접는 글의 id 다. 접힌 채로 돌아가면 같은 y 라도 다른 글이 보인다. */
 export type Place = { y: number; open: string[] };
@@ -51,8 +51,9 @@ function reach(destination: Destination): boolean {
 
 /** 화면 위쪽을 지난 마지막 절. 첫 절보다 위에 있으면 없다. */
 function readingPlace(): HTMLElement | undefined {
+  const line = readingLine();
   return [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section, details)[id]")].findLast(
-    (place) => place.getBoundingClientRect().top < READING_LINE,
+    (place) => place.getBoundingClientRect().top < line,
   );
 }
 
