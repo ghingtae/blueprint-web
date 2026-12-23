@@ -14,8 +14,9 @@ const keyOf = (state: unknown) => (typeof state === "object" && state !== null &
 
 function destination(key: string | null): Destination {
   const y = key === null ? undefined : positions.get(key);
-  if (y !== undefined) return { y };
-  return location.hash ? { id: decodePath(location.hash.slice(1)) } : { y: 0 };
+  const id = location.hash ? decodePath(location.hash.slice(1)) : undefined;
+  if (y !== undefined) return { y, id };
+  return id === undefined ? { y: 0 } : { id };
 }
 
 /** 목적지에 닿기 전의 위치를 적으면 다음에 돌아왔을 때 그 절로 가지 못한다. */

@@ -139,7 +139,7 @@ button {
 .top-over {
   /* 도면은 늘 어둡다. 이름표는 어느 화면 색에서나 밝게 둔다. */
   --paper: var(--chalk);
-  --raised: #d9dde2;
+  --raised: #e6e9ed;
   --rule: var(--line);
   --ink: var(--sheet);
   --text: #3c4654;

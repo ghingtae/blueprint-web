@@ -1,4 +1,5 @@
-export type Destination = { y: number } | { id: string };
+/** id 는 주소가 가리키는 절이다. 돌아온 화면은 y 로 가되, 그 절이 접힌 자리면 똑같이 펼친다. */
+export type Destination = { y: number; id?: string } | { id: string };
 
 const GIVE_UP = 60_000;
 const SETTLED = 1_000;
@@ -16,14 +17,16 @@ export function noteScroll() {
   if (!chasing) settled = true;
 }
 
+/** 글을 여는 중인 화면에는 #main 이 없다. */
+const hasContent = () => document.getElementById("main") !== null;
+
 function reach(destination: Destination): boolean {
-  if ("id" in destination) {
-    const target = document.getElementById(destination.id);
-    if (!target) return false;
-    // 요약처럼 접어 둔 자리면 펼친다.
-    target.closest("details")?.setAttribute("open", "");
-    target.scrollIntoView();
-    return true;
+  if (!hasContent()) return false;
+  const target = destination.id === undefined ? null : document.getElementById(destination.id);
+  target?.closest("details")?.setAttribute("open", "");
+  if (!("y" in destination)) {
+    target?.scrollIntoView();
+    return target !== null;
   }
   scrollTo(0, destination.y);
   return Math.abs(scrollY - destination.y) < 2;
@@ -56,7 +59,7 @@ export function scrollToDestination(destination: Destination) {
     if (reach(destination) && !settled) {
       settled = true;
       deadline = Date.now() + SETTLED;
-      const place = "id" in destination ? document.getElementById(destination.id) : readingPlace();
+      const place = "y" in destination ? readingPlace() : document.getElementById(destination.id);
       if (place) focus(place);
     }
   };
@@ -65,8 +68,8 @@ export function scrollToDestination(destination: Destination) {
   const moved = (event: Event) => {
     if (event.timeStamp <= began) return;
     if (event instanceof KeyboardEvent && !MOVING_KEYS.has(event.key)) return;
-    // 찾아갈 절이 아직 없을 때 화면을 누른 것은 움직인 것이 아니다. 글이 오면 그 절로 간다.
-    if (event.type === "pointerdown" && "id" in destination && !settled) return;
+    // 글이 오기 전에 화면을 누른 것은 움직인 것이 아니다. 스크롤 막대를 잡은 것(대상이 html)은 움직인 것이다.
+    if (event.type === "pointerdown" && !hasContent() && event.target !== document.documentElement) return;
     stop();
   };
   stop = () => {

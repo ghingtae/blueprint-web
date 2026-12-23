@@ -32,8 +32,10 @@ export function chooseTheme(theme: Theme) {
 export function followTheme() {
   systemLight().addEventListener("change", apply);
   addEventListener("storage", (event) => {
-    if (event.key !== THEME_KEY) return;
-    chosen = parse(event.newValue);
+    // 저장소를 통째로 비우면 key 가 null 이다.
+    if (event.key !== null && event.key !== THEME_KEY) return;
+    // 이벤트는 늦게 올 수 있다. 담겨 온 값 대신 지금 저장된 값을 읽는다.
+    chosen = null;
     apply();
   });
   apply();

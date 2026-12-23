@@ -144,6 +144,8 @@ it("글 이름만 맞으면 글 하나만 나오고, 부제와 요약으로도 �
 
 it("요약에만 있는 말로 찾으면 요약을 펼치는 주소로 간다", async () => {
   expect(await handbook.search("58%가")).toMatchObject([{ slug: "methodology/01-clean-architecture", sectionId: "요약" }]);
+  // 부제와 요약에 걸친 낱말도 한 글로 찾는다.
+  expect(await handbook.search("58%가 적용")).toMatchObject([{ slug: "methodology/01-clean-architecture", sectionId: "요약" }]);
   for (const link of CONTENTS.flatMap((group) => group.pages)) {
     expect((await handbook.readPage(link.slug))?.sections.map((section) => section.id), link.slug).not.toContain("요약");
   }

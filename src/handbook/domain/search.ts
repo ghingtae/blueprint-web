@@ -19,15 +19,22 @@ export function splitByMatch(text: string, query: string): { text: string; match
 
 type Entry = { id: string; title: string; text: string; level: number };
 
-/** 글 자체도 한 자리로 찾는다. 이름은 차례의 이름이고, 본문은 부제와 첫 절 앞의 글이다. 요약은 접혀 있으므로 따로 찾아 펼친다. */
+const flat = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" ").replaceAll(/\s+/g, " ");
+
+/** 글 자체도 한 자리로 찾는다. 이름은 차례의 이름이고, 본문은 부제와 요약과 첫 절 앞의 글이다. */
 function entriesOf(page: Page): Entry[] {
   const opening = page.sections.find((section) => section.id === "")?.text ?? "";
-  const text = [page.subtitle, opening].filter(Boolean).join(" ").replaceAll(/\s+/g, " ");
   return [
-    { id: "", title: contentsTitle(page.slug) || page.title, text, level: 1 },
-    ...(page.abstract ? [{ id: ABSTRACT_ID, title: "요약", text: page.abstract.replaceAll(/\s+/g, " "), level: 1 }] : []),
+    { id: "", title: contentsTitle(page.slug) || page.title, text: flat(page.subtitle, page.abstract, opening), level: 1 },
     ...page.sections.filter((section) => section.id !== ""),
   ];
+}
+
+/** 요약은 접혀 있다. 요약에만 있는 낱말로 찾았으면 요약을 펼치는 주소로 보낸다. */
+function needsAbstract(page: Page, words: string[]): boolean {
+  const opening = page.sections.find((section) => section.id === "")?.text;
+  const visible = flat(contentsTitle(page.slug), page.title, page.subtitle, opening).toLowerCase();
+  return !!page.abstract && words.some((word) => !visible.includes(word));
 }
 
 /**
@@ -51,7 +58,7 @@ export function searchPages(pages: Page[], query: string, limit = 12): SearchHit
       const excerpt = `${at > 0 ? "…" : ""}${entry.text.slice(at, at + AROUND * 3).trim()}`;
       found.push({
         score: inTitle * 10 - entry.level,
-        hit: { slug: page.slug, pageTitle: page.title, sectionId: entry.id, sectionTitle: entry.title, excerpt },
+        hit: { slug: page.slug, pageTitle: page.title, sectionId: entry.id || (needsAbstract(page, words) ? ABSTRACT_ID : ""), sectionTitle: entry.title, excerpt },
       });
     }
   }
