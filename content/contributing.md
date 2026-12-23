@@ -1,6 +1,6 @@
 # 고치는 방법
 
-이 전자책의 원본은 레포 [`ghingtae/blueprint`](https://github.com/ghingtae/blueprint)의 `Docs/` 폴더에 있습니다. 문서만 레포 [`ghingtae/blueprint-book`](https://github.com/ghingtae/blueprint-book)으로 복사해 사이트로 만듭니다. 원본의 `main`에 변경이 들어가면 몇 분 뒤 이 사이트에 반영됩니다.
+이 전자책의 원본은 레포 [`ghingtae/tool-rust-blueprint-bcode`](https://github.com/ghingtae/tool-rust-blueprint-bcode)의 `Docs/` 폴더에 있습니다. 문서만 레포 [`ghingtae/blueprint-book`](https://github.com/ghingtae/blueprint-book)으로 복사해 사이트로 만듭니다. 원본의 `main`에 변경이 들어가면 몇 분 뒤 이 사이트에 반영됩니다.
 
 ## 바로 고치기
 
@@ -38,8 +38,11 @@ mkdocs serve
 3. 병합 커밋에 태그를 붙이고, 태그와 `stable` 을 한 번에 올립니다.
 
     ```bash
-    git tag -a v0.2.3 <병합 커밋> -m "bcode 0.2.3: <바뀐 것>"
-    git push --atomic origin v0.2.3 'v0.2.3^{}:refs/heads/stable'
+    git fetch origin --tags && \
+    git tag -a v<버전> <병합 커밋> -m "bcode <버전>: <바뀐 것>" && \
+    git push --atomic --no-follow-tags origin refs/tags/v<버전>:refs/tags/v<버전> 'v<버전>^{}:refs/heads/stable'
     ```
+
+    태그가 이미 있다고 나오면 그 태그가 병합 커밋을 가리키는지 확인합니다. 다른 커밋이면 올리지 않습니다.
 
 문제가 있는 버전을 내보냈다면 `stable` 을 옛 커밋으로 되돌리지 않습니다. 고친 코드를 더 높은 버전으로 내보냅니다.

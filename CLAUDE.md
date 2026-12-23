@@ -12,6 +12,12 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 - `handbook`: 책의 글을 읽고 찾고 이동한다
 - `architecture`: 언어별 폴더 구조와 계층 사이의 의존 규칙을 보여 준다
 
+## 브랜치
+
+- 작업은 `develop` 에서 가지를 내고 `develop` 으로 PR 을 연다. `main` 과 `develop` 에 바로 푸시하지 않는다.
+- `main` 에 합치면 공개 사이트에 저절로 배포된다. 사람이 배포하자고 한 뒤에만 합친다.
+- 급한 수정만 `main` 에서 `hotfix/` 가지를 내고, 합친 뒤 `develop` 에도 넣는다.
+
 ## 명령
 
 - 빌드: `npm run build`
