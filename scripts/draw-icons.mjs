@@ -1,5 +1,5 @@
 // 파비콘을 src/app/icons/ 에 쓴다. 살짝 돌린 2×2×2 큐브의 뼈대다. 어느 글에서나 검은색 하나다.
-// 청사진처럼 안쪽을 지나는 줄까지 27줄을 모두 그린다. 앞은 굵고 진하게, 안쪽과 뒤는 가늘고 흐리게 그려 속이 비어 보이게 한다.
+// 청사진처럼 안쪽을 지나는 줄까지 27줄을 모두 그린다. 색은 모두 같고, 앞은 굵게 안쪽과 뒤는 가늘게 그려 앞뒤를 나눈다.
 // 두 장이다. black.svg 는 원 안의 큐브, black-bare.svg 는 원 없이 꽉 찬 큐브다.
 // 글 화면의 이름 앞에도 같은 큐브를 쓴다. src/shared/ui/cube.svg 는 그 모양이고, 색은 theme.css 의 .cube 가 글자색으로 칠한다.
 // 사용법: node scripts/draw-icons.mjs
@@ -37,14 +37,7 @@ const LINES = [0, 1, 2].flatMap((axis) =>
   ),
 );
 
-/** 먼저 그린 것이 뒤에 깔린다. */
-const STROKES = [
-  { kind: "backEdge", width: 2, opacity: 0.6 },
-  { kind: "backSeam", width: 1.5, opacity: 0.45 },
-  { kind: "core", width: 1.5, opacity: 0.6 },
-  { kind: "seam", width: 2, opacity: 0.85 },
-  { kind: "edge", width: 3.2, opacity: 1 },
-];
+const WIDTHS = { edge: 3, seam: 1.7, backEdge: 1.7, backSeam: 1.1, core: 1.1 };
 
 /** reach 는 폭 64 인 그림의 가운데에서 가장 먼 꼭짓점까지의 거리다. */
 function lines(kind, reach) {
@@ -55,7 +48,7 @@ function lines(kind, reach) {
 }
 
 const frame = (reach, weight = 1) =>
-  STROKES.map(({ kind, width, opacity }) => `<path stroke-width="${(width * weight).toFixed(2)}" opacity="${opacity}" d="${lines(kind, reach)}"/>`).join("");
+  Object.entries(WIDTHS).map(([kind, width]) => `<path stroke-width="${(width * weight).toFixed(2)}" d="${lines(kind, reach)}"/>`).join("");
 
 const BARE_REACH = 30;
 const BARE = frame(BARE_REACH);
@@ -67,7 +60,7 @@ const drawn = (stroke, content) => `<g class="cube" fill="none" stroke="${stroke
 // 그때도 윤곽은 보이도록 바깥 줄에 흰 테를 두른다. 밝은 탭 줄에서는 테가 보이지 않는다.
 const ON_ANY_TAB =
   `<style>@media (prefers-color-scheme: dark) { .cube { stroke: ${WHITE} } .rim { display: none } }</style>` +
-  `<path class="rim" fill="none" stroke="${WHITE}" stroke-width="5.4" stroke-linecap="round" d="${lines("edge", BARE_REACH)}"/>`;
+  `<path class="rim" fill="none" stroke="${WHITE}" stroke-width="5" stroke-linecap="round" d="${lines("edge", BARE_REACH)}"/>`;
 
 mkdirSync("src/app/icons", { recursive: true });
 const DISC = `<circle cx="32" cy="32" r="30.5" fill="${BLACK}" stroke="#cfd5dc" stroke-width="3"/>`;
