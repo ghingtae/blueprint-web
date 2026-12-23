@@ -22,7 +22,7 @@ src/
     domain/                       업무 규칙
     infrastructure/               설정과 조립
   core/                           공통 기본 타입
-    platform/
+    platform/                     공통 절차
   handbook/                       업무 단위
     adapter/                      바깥과 만나는 코드
       inbound/                    바깥이 먼저 부르는 코드
