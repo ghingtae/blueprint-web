@@ -45,14 +45,11 @@ describe("책", () => {
     expect(first?.sectionTitle).toContain("의존성 역전");
   });
 
-  it.each([
-    ["blue", "azure"],
-    ["orange", "vermilion"],
-  ])("%s 파비콘의 바탕은 theme.css 의 --%s 이다", (icon, name) => {
-    const color = readFileSync("src/shared/ui/theme.css", "utf8").match(new RegExp(`--${name}: (#\\w+)`))?.[1];
+  it("파비콘의 검은색은 theme.css 의 --sheet 이다", () => {
+    const color = readFileSync("src/shared/ui/theme.css", "utf8").match(/--sheet: (#\w+)/)?.[1];
     expect(color).toBeTruthy();
-    expect(readFileSync(`src/app/icons/${icon}.svg`, "utf8")).toContain(`fill="${color}"`);
-    expect(readFileSync(`src/app/icons/${icon}-bare.svg`, "utf8")).toContain(`stroke="${color}"`);
+    expect(readFileSync("src/app/icons/black.svg", "utf8")).toContain(`fill="${color}"`);
+    expect(readFileSync("src/app/icons/black-bare.svg", "utf8")).toContain(`stroke="${color}"`);
   });
 
   it("첫 절보다 앞에 있는 글도 찾는다", async () => {
@@ -166,7 +163,7 @@ it.each([
     new Function(...names, script)({ documentElement: { dataset } }, localStorage, () => ({ matches: systemLight }), { pathname });
     return dataset;
   };
-  for (const path of ["/", "/index", "/index.html", "/foo", "/foo/", "/read/", "/read/languages/rust", "/read/languages/rust.html"]) {
+  for (const path of ["/", "/index", "/index.html", "//", "/foo", "/foo/", "/read/", "/read/languages/rust", "/read/languages/rust.html"]) {
     expect(open(path), path).toEqual({ screen: slugFromPath(path) === null ? "home" : "read", theme });
   }
 });

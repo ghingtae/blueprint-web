@@ -1,22 +1,15 @@
-// 파비콘을 src/app/icons/ 에 쓴다. 살짝 돌린 2×2×2 큐브의 뼈대이고 색만 다르다.
+// 파비콘을 src/app/icons/ 에 쓴다. 살짝 돌린 2×2×2 큐브의 뼈대다. 어느 글에서나 검은색 하나다.
 // 청사진처럼 안쪽을 지나는 줄까지 27줄을 모두 그린다. 앞은 굵고 진하게, 안쪽과 뒤는 가늘고 흐리게 그려 속이 비어 보이게 한다.
-// 색마다 두 장이다. <색>.svg 는 원 안의 큐브, <색>-bare.svg 는 원 없이 꽉 찬 큐브다.
+// 두 장이다. black.svg 는 원 안의 큐브, black-bare.svg 는 원 없이 꽉 찬 큐브다.
 // 글 화면의 이름 앞에도 같은 큐브를 쓴다. src/shared/ui/cube.svg 는 그 모양이고, 색은 theme.css 의 .cube 가 글자색으로 칠한다.
-// 색은 theme.css 의 --azure, --vermilion, --on-color 를 읽는다. 검은색은 어두운 바탕(--sheet)과 같다.
 // 사용법: node scripts/draw-icons.mjs
-// HTML 에 적는 PNG 는 맥에서 만든다: sips -s format png -z 128 128 src/app/icons/<색>.svg --out public/icons/<색>-frame.png
+// HTML 에 적는 PNG 는 맥에서 만든다: sips -s format png -z 128 128 src/app/icons/black.svg --out public/icons/black-frame.png
 // 홈 화면 아이콘은 이렇게 만든다: sips -s format png -z 180 180 src/app/icons/touch.svg --out public/icons/touch-frame.png
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const theme = readFileSync("src/shared/ui/theme.css", "utf8");
-const color = (name) => theme.match(new RegExp(`--${name}: (#\\w{6});`))[1];
+/** theme.css 의 --sheet 와 같은 색이다. */
 const BLACK = "#131a26";
 const WHITE = "#ffffff";
-const COLORS = {
-  blue: { circle: color("azure"), cube: color("on-color"), bare: color("azure") },
-  orange: { circle: color("vermilion"), cube: WHITE, bare: color("vermilion") },
-  black: { circle: BLACK, cube: WHITE, bare: BLACK, ring: "#cfd5dc" },
-};
 
 const TURN = (24 * Math.PI) / 180;
 const TILT = (22 * Math.PI) / 180;
@@ -77,10 +70,8 @@ const ON_ANY_TAB =
   `<path class="rim" fill="none" stroke="${WHITE}" stroke-width="5.4" stroke-linecap="round" d="${lines("edge", BARE_REACH)}"/>`;
 
 mkdirSync("src/app/icons", { recursive: true });
-for (const [name, { circle, cube, bare, ring }] of Object.entries(COLORS)) {
-  const disc = `<circle cx="32" cy="32" r="${ring ? 30.5 : 32}" fill="${circle}"${ring ? ` stroke="${ring}" stroke-width="3"` : ""}/>`;
-  writeFileSync(`src/app/icons/${name}.svg`, svg(disc + drawn(cube, IN_CIRCLE)));
-  writeFileSync(`src/app/icons/${name}-bare.svg`, svg((name === "black" ? ON_ANY_TAB : "") + drawn(bare, BARE)));
-}
+const DISC = `<circle cx="32" cy="32" r="30.5" fill="${BLACK}" stroke="#cfd5dc" stroke-width="3"/>`;
+writeFileSync("src/app/icons/black.svg", svg(DISC + drawn(WHITE, IN_CIRCLE)));
+writeFileSync("src/app/icons/black-bare.svg", svg(ON_ANY_TAB + drawn(BLACK, BARE)));
 writeFileSync("src/app/icons/touch.svg", svg(`<path fill="${BLACK}" d="M0 0h64v64H0z"/>${drawn(WHITE, IN_CIRCLE)}`));
 writeFileSync("src/shared/ui/cube.svg", svg(drawn("#000", BARE)));

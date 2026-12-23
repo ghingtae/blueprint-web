@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { HomeHeader } from "@/app/HomeHeader";
 import { HomeScreen } from "@/app/HomeScreen";
-import { ICONS } from "@/app/icons";
 import { ReadHeader } from "@/app/ReadHeader";
 import { ScreenBoundary } from "@/app/ScreenBoundary";
 import { SiteFooter } from "@/app/SiteFooter";
@@ -9,7 +8,6 @@ import { useFavicon } from "@/app/useFavicon";
 import { useLocation } from "@/app/useLocation";
 import { slugFromPath } from "@/handbook/adapter/inbound/links";
 import { SearchDialog } from "@/handbook/adapter/inbound/SearchDialog";
-import { groupOf } from "@/handbook/domain/page";
 import { handbook } from "@/handbook/infrastructure/assembly";
 
 const ReadScreen = lazy(async () => {
@@ -21,7 +19,7 @@ export function App() {
   const { pathname, go } = useLocation();
   const [searching, setSearching] = useState(false);
   const slug = slugFromPath(pathname);
-  useFavicon(ICONS[(slug !== null && groupOf(slug)?.key) || "home"]);
+  useFavicon();
 
   // 첫 화면은 도트로 그린 도면 하나이고, 글 화면은 색을 고르는 문서다. theme.css 가 이 값으로 나눈다.
   const screen = slug === null ? "home" : "read";
