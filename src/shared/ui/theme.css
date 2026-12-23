@@ -855,8 +855,8 @@ kbd {
 /* 파비콘과 같은 큐브를 이름과 같은 색으로 칠한다. */
 .cube {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   background: currentcolor;
   mask: url("./cube.svg") center / contain no-repeat;
 }
@@ -951,6 +951,7 @@ kbd {
 /* 이름이 없는 단추는 체크 표시도 없다. 고른 것을 색만으로 알리지 않는다. */
 .themes:not(.themes-named) button[aria-pressed="true"] {
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--link);
 }
 
 .themes button[aria-pressed="true"] {
@@ -1697,8 +1698,8 @@ th {
 /* 글 화면은 차례를 둘 폭이 안 되면 서랍으로 바꾼다. 서랍이 메뉴를 겸한다. */
 @media (max-width: 1023px) {
   .docs-bar {
-    grid-template-columns: 1fr auto;
-    padding-inline: var(--edge) calc(var(--edge) - 0.75rem);
+    grid-template-columns: 1fr auto auto;
+    padding-inline: var(--edge);
     border-bottom: 1px solid var(--rule);
   }
 
@@ -1713,7 +1714,7 @@ th {
   }
 
   .docs-search > :not(.icon),
-  .docs-end,
+  .docs-end .theme-menu,
   .docs-tabs,
   .contents {
     display: none;

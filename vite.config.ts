@@ -4,8 +4,8 @@ import { defineConfig, type Plugin } from "vite";
 import { CONTENTS, type GroupKey } from "./src/handbook/domain/page.ts";
 
 // 처음 뜨는 파비콘. 화면이 뜨면 useFavicon 이 이어받는다.
-const ICON = "icons/black-cube.png";
-const GROUP_ICONS: Record<GroupKey, string> = { methodology: "icons/orange-cube.png", languages: "icons/blue-cube.png", bcode: ICON };
+const ICON = "icons/black-frame.png";
+const GROUP_ICONS: Record<GroupKey, string> = { methodology: "icons/orange-frame.png", languages: "icons/blue-frame.png", bcode: ICON };
 
 /**
  * GitHub Pages 는 파일이 있는 주소만 연다. /read/<글> 로 바로 들어와도 열리게 글마다 <글>.html 을 둔다.

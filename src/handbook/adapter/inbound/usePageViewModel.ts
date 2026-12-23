@@ -41,12 +41,18 @@ export function useCurrentSection(ids: string[]): string | null {
       const passed = all.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < line);
       const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       const unreached = all.slice(passed.length);
-      const named = decodePath(location.hash.slice(1));
+      // 주소는 원래 책의 절 번호일 수 있다. 그 표식은 제목 안에 있다.
+      const named = document.getElementById(decodePath(location.hash.slice(1)))?.closest("h2, h3, h4")?.id ?? "";
       setCurrent((atEnd && (unreached.includes(named) ? named : unreached.at(-1))) || (passed.at(-1) ?? null));
     };
     update();
     addEventListener("scroll", update, { passive: true });
-    return () => removeEventListener("scroll", update);
+    // 글 끝에서는 다른 절로 가도 스크롤이 일어나지 않는다. 그때도 초점은 그 절로 옮겨 간다.
+    addEventListener("focusin", update);
+    return () => {
+      removeEventListener("scroll", update);
+      removeEventListener("focusin", update);
+    };
   }, [key]);
   return current;
 }
