@@ -1,8 +1,13 @@
 name: _deploy
 
-# 배포 순서는 여기에만 적는다. cd 가 부른다.
+# 배포 순서는 여기에만 적는다. deploy-prod 가 부른다.
 on:
   workflow_call:
+    inputs:
+      environment:
+        description: 배포할 환경. 지금은 prod 하나다
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -26,46 +31,22 @@ jobs:
         with:
           path: dist
 
-  # 옛 실행을 다시 돌린 것이면 배포 작업을 시작하지 않는다. 시작하면 건너뛰어도 배포한 것으로 기록된다.
-  latest:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      sha: ${{ steps.main.outputs.sha }}
-    steps:
-      - id: main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          if [ "$sha" != "$GITHUB_SHA" ]; then echo "::notice::main 이 $sha 로 바뀌어 이 배포를 건너뜁니다"; fi
-
   deploy:
-    if: needs.latest.outputs.sha == github.sha
-    needs: latest
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: read
       pages: write
       id-token: write
-    # 배포는 한 번에 하나씩 한다. queue: max 는 줄에 새로 선 배포가 기다리던 배포를 취소하지 않게 한다.
+    # 한 번에 하나만 배포한다. 도는 배포는 끊지 않는다.
     concurrency:
-      group: pages
-      queue: max
-    # main 에서만 배포하게 막는 규칙이 이 환경에 걸려 있어 이름을 prod 로 바꾸지 않는다.
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
     environment:
-      name: github-pages
+      name: ${{ inputs.environment }}
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # 이 작업만 다시 돌리면 앞의 확인은 옛 결과를 그대로 쓴다. 줄을 서는 동안 main 이 바뀌었을 수도 있다.
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$sha" != "$GITHUB_SHA" ]; then echo "::error::main 이 $sha 로 바뀌어 배포하지 않습니다"; exit 1; fi
       - id: deployment
         uses: actions/deploy-pages@v5
       - name: 사이트가 이 커밋으로 바뀌었는가
