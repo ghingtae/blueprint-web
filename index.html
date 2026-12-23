@@ -3,7 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      // 고른 색을 화면이 그려지기 전에 정한다. 기본은 다크다. (src/shared/ui/themeChoice.ts)
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem("blueprint:theme");
+        } catch {}
+        const light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+      })();
+    </script>
     <link rel="icon" href="/icons/black-cube.png" />
     <link rel="apple-touch-icon" href="/icons/touch-cube2.png" />
     <title>blueprint</title>

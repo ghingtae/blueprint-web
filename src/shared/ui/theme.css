@@ -14,15 +14,17 @@
 }
 
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f4f5f6, #131a26);
-  --raised: light-dark(#e7eaed, #1d2634);
-  --rule: light-dark(#d3d8de, #303b4b);
-  --ink: light-dark(#18202d, #e9ecf0);
-  --text: light-dark(#3c4654, #bdc5cf);
-  --quiet: light-dark(#5f6977, #8d98a6);
-  --link: light-dark(#c02f10, #ff6a4d);
-  --sheet: light-dark(#131a26, #192230);
+  /* 기본은 다크다. 거의 검은 바탕에 제목은 흰색, 본문은 한 단계 흐린 흰색으로 쓴다. */
+  color-scheme: dark;
+  --paper: light-dark(#ffffff, #0c0c0e);
+  --raised: light-dark(#f3f4f6, #1a1a1d);
+  --rule: light-dark(#e1e4e8, #2a2a2e);
+  --ink: light-dark(#18181b, #f1f1f3);
+  --text: light-dark(#45464c, #a8a8ae);
+  --quiet: light-dark(#6a6c73, #88888f);
+  --link: light-dark(#c02f10, #ff6040);
+  --code: light-dark(#0e1520, #151517);
+  --sheet: #131a26;
   --chalk: #eef0f2;
   --on-color: #0b1220;
   --line: #cfd5dc;
@@ -37,6 +39,10 @@
   /* 픽셀 글꼴은 제목과 메뉴에만 쓴다. 원래 크기 12px 의 배수에서 또렷하다. */
   --pixel: "Galmuri11", var(--sans);
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 *,
@@ -131,13 +137,22 @@ button {
 
 /* 첫 화면에서는 바탕 없이 도면 위에 뜬다. 이름표 사이는 눌리지 않게 비운다. */
 .top-over {
+  /* 도면은 늘 어둡다. 이름표는 어느 화면 색에서나 밝게 둔다. */
+  --paper: var(--chalk);
+  --raised: #d9dde2;
+  --rule: var(--line);
+  --ink: var(--sheet);
+  --text: #3c4654;
+  --quiet: #5f6977;
+  --link: #c02f10;
+
   height: 0;
   border: 0;
   background: none;
   pointer-events: none;
 }
 
-.top-over .tile {
+.top-over :is(.tile, .themes, .theme-panel) {
   pointer-events: auto;
 }
 
@@ -171,8 +186,8 @@ button {
 /* 좁은 첫 화면에서만 보인다. */
 .menu-button {
   display: none;
-  background: var(--ink);
-  color: var(--paper);
+  background: #000;
+  color: var(--chalk);
 }
 
 .brand {
@@ -188,6 +203,70 @@ button {
 .tile-strong {
   background: var(--vermilion);
   color: var(--on-vermilion);
+}
+
+/* 화면 색: 넓으면 오른쪽 위의 메뉴, 좁으면 이름표 메뉴와 서랍 안의 세 단추 */
+.themes {
+  display: flex;
+  align-items: center;
+  background: var(--paper);
+}
+
+.themes button {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--bar);
+  height: var(--bar);
+  padding: 0;
+  color: var(--quiet);
+}
+
+.themes button:hover {
+  color: var(--ink);
+}
+
+.themes button[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--link);
+}
+
+.top nav .themes {
+  display: none;
+}
+
+.theme-menu {
+  position: relative;
+}
+
+.theme-menu .tile {
+  justify-content: center;
+  min-width: var(--bar);
+}
+
+.theme-panel {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+
+.themes-named {
+  display: grid;
+}
+
+.themes-named button {
+  justify-content: start;
+  min-width: 8rem;
+  padding: 0 1rem;
+  color: var(--text);
+  font: 400 12px var(--pixel);
+}
+
+.themes-named svg {
+  width: 16px;
 }
 
 /* 가리키면 서서히가 아니라 바로 꽉 찬다. 손가락으로 누른 뒤에는 색이 남지 않게 마우스에서만 바꾼다. */
@@ -1182,6 +1261,11 @@ article :not(pre) > code {
   margin-block: 2.25rem;
 }
 
+/* 선으로 그린 그림은 다크에서 뒤집어 검은 바탕에 흰 선으로 보인다. 색상은 되돌린다. */
+:root:not([data-theme="light"]) .drawing {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 .figure img {
   display: block;
   max-width: 100%;
@@ -1227,7 +1311,7 @@ th {
 .code {
   position: relative;
   margin: 1.5rem 0;
-  background: #0e1520;
+  background: var(--code);
   color: #d5dbe2;
 }
 
@@ -1254,7 +1338,7 @@ th {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
-  background: #222d3d;
+  background: light-dark(#222d3d, #29292d);
   color: #d5dbe2;
   opacity: 0;
 }
@@ -1338,7 +1422,7 @@ th {
 }
 
 .search::backdrop {
-  background: rgb(8 15 27 / 0.6);
+  background: rgb(0 0 0 / 0.6);
 }
 
 .search input {
@@ -1461,10 +1545,19 @@ th {
     justify-items: end;
   }
 
-  /* 도면은 늘 어둡다. 어두운 모드에서도 이름표는 밝게 둔다. */
+  .top-over .theme-menu {
+    display: none;
+  }
+
+  .top nav .themes {
+    display: flex;
+  }
+
+  .top:not(.top-over) nav .themes {
+    display: none;
+  }
+
   .top-over nav[data-open] {
-    --paper: var(--chalk);
-    --ink: var(--sheet);
     display: grid;
   }
 
@@ -1517,7 +1610,7 @@ th {
     grid-template-columns: 1fr auto;
   }
 
-  .top:not(.top-over) nav,
+  .top:not(.top-over) :is(nav, .theme-menu),
   .contents {
     display: none;
   }

@@ -5,7 +5,7 @@ import { ContentsDrawer } from "@/handbook/adapter/inbound/ContentsDrawer";
 import { pagePath } from "@/handbook/adapter/inbound/links";
 import { useCurrentSection, usePageViewModel } from "@/handbook/adapter/inbound/usePageViewModel";
 import type { Handbook } from "@/handbook/application/handbook";
-import { groupOf, neighbors, type Page, wholeText } from "@/handbook/domain/page";
+import { ABSTRACT_ID, groupOf, neighbors, type Page, wholeText } from "@/handbook/domain/page";
 import { CopyButton } from "@/shared/ui/CopyButton";
 import { ReloadButton } from "@/shared/ui/ReloadButton";
 
@@ -33,7 +33,7 @@ function PageView({ page }: { page: Page }) {
           {page.subtitle && <p className="subtitle">{page.subtitle}</p>}
           {page.byline && <p className="byline">{page.byline}</p>}
           {page.abstract && (
-            <details className="abstract">
+            <details className="abstract" id={ABSTRACT_ID}>
               <summary>요약 보기</summary>
               <p>{page.abstract}</p>
             </details>

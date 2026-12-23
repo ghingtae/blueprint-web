@@ -2,7 +2,8 @@ export type Destination = { y: number } | { id: string };
 
 const GIVE_UP = 60_000;
 const SETTLED = 1_000;
-const USER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"];
+const USER_MOVES = ["wheel", "touchmove", "keydown", "pointerdown"];
+const MOVING_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"]);
 
 let stop = () => {};
 let chasing = false;
@@ -19,11 +20,22 @@ function reach(destination: Destination): boolean {
   if ("id" in destination) {
     const target = document.getElementById(destination.id);
     if (!target) return false;
+    // 요약처럼 접어 둔 자리면 펼친다.
+    target.closest("details")?.setAttribute("open", "");
     target.scrollIntoView();
     return true;
   }
   scrollTo(0, destination.y);
   return Math.abs(scrollY - destination.y) < 2;
+}
+
+const READING_LINE = 140;
+
+/** 화면 위쪽을 지난 마지막 절. 첫 절보다 위에 있으면 없다. */
+function readingPlace(): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section)[id]")].findLast(
+    (place) => place.getBoundingClientRect().top < READING_LINE,
+  );
 }
 
 /** 키보드로 온 사람이 그 자리부터 이어서 움직이게 한다. */
@@ -44,14 +56,18 @@ export function scrollToDestination(destination: Destination) {
     if (reach(destination) && !settled) {
       settled = true;
       deadline = Date.now() + SETTLED;
-      const target = "id" in destination && document.getElementById(destination.id);
-      if (target) focus(target);
+      const place = "id" in destination ? document.getElementById(destination.id) : readingPlace();
+      if (place) focus(place);
     }
   };
   const observer = new ResizeObserver(adjust);
   // 여기로 오게 한 키 입력도 뒤늦게 window 에 닿는다. 그것은 사람이 새로 움직인 것이 아니다.
   const moved = (event: Event) => {
-    if (event.timeStamp > began) stop();
+    if (event.timeStamp <= began) return;
+    if (event instanceof KeyboardEvent && !MOVING_KEYS.has(event.key)) return;
+    // 찾아갈 절이 아직 없을 때 화면을 누른 것은 움직인 것이 아니다. 글이 오면 그 절로 간다.
+    if (event.type === "pointerdown" && "id" in destination && !settled) return;
+    stop();
   };
   stop = () => {
     chasing = false;
@@ -62,16 +78,4 @@ export function scrollToDestination(destination: Destination) {
   for (const type of USER_MOVES) addEventListener(type, moved, { passive: true });
   adjust();
   observer.observe(document.body);
-}
-
-const READING_LINE = 140;
-
-/** 지금 읽는 절에 초점을 둔다. 첫 절보다 위면 false. */
-export function focusReadingPlace(): boolean {
-  const passed = [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section)[id]")].filter(
-    (place) => place.getBoundingClientRect().top < READING_LINE,
-  );
-  const place = passed.at(-1);
-  if (place) focus(place);
-  return place !== undefined;
 }

@@ -1,4 +1,4 @@
-import { contentsTitle, type Page } from "@/handbook/domain/page";
+import { ABSTRACT_ID, contentsTitle, type Page } from "@/handbook/domain/page";
 
 export type SearchHit = { slug: string; pageTitle: string; sectionId: string; sectionTitle: string; excerpt: string };
 
@@ -19,12 +19,13 @@ export function splitByMatch(text: string, query: string): { text: string; match
 
 type Entry = { id: string; title: string; text: string; level: number };
 
-/** 글 자체도 한 자리로 찾는다. 이름은 차례의 이름이고, 본문은 부제와 요약과 첫 절 앞의 글이다. */
+/** 글 자체도 한 자리로 찾는다. 이름은 차례의 이름이고, 본문은 부제와 첫 절 앞의 글이다. 요약은 접혀 있으므로 따로 찾아 펼친다. */
 function entriesOf(page: Page): Entry[] {
   const opening = page.sections.find((section) => section.id === "")?.text ?? "";
-  const text = [page.subtitle, page.abstract, opening].filter(Boolean).join(" ").replaceAll(/\s+/g, " ");
+  const text = [page.subtitle, opening].filter(Boolean).join(" ").replaceAll(/\s+/g, " ");
   return [
     { id: "", title: contentsTitle(page.slug) || page.title, text, level: 1 },
+    ...(page.abstract ? [{ id: ABSTRACT_ID, title: "요약", text: page.abstract.replaceAll(/\s+/g, " "), level: 1 }] : []),
     ...page.sections.filter((section) => section.id !== ""),
   ];
 }

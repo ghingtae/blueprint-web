@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { homePath, pagePath } from "@/handbook/adapter/inbound/links";
 import { groupOf } from "@/handbook/domain/page";
+import { ThemeButtons } from "@/shared/ui/ThemeButtons";
+import { ThemeMenu } from "@/shared/ui/ThemeMenu";
 import { useDismiss } from "@/shared/ui/useDismiss";
 
 const MENU = [
@@ -36,6 +38,7 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
         <a className="tile" href={`${homePath()}#faq`}>
           FAQ
         </a>
+        <ThemeButtons />
       </nav>
       <div className="top-end">
         <button type="button" className="tile" onClick={onSearch}>
@@ -44,6 +47,7 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
         <a className="tile tile-strong" href={pagePath("harness/install")}>
           설치하기
         </a>
+        <ThemeMenu />
       </div>
     </header>
   );

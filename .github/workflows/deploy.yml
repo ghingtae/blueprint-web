@@ -35,11 +35,21 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # 옛 실행을 다시 돌려도 지금 main 이 아니면 배포하지 않는다.
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$GITHUB_SHA" ]; then echo "::notice::main 이 $sha 로 바뀌어 이 배포를 건너뜁니다"; fi
       - id: deployment
+        if: steps.latest.outputs.sha == github.sha
         uses: actions/deploy-pages@v5

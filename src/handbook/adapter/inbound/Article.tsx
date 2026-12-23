@@ -17,7 +17,7 @@ function components(slug: string): Components {
       const name = typeof src === "string" ? (src.split("/").at(-1) ?? "") : "";
       return (
         <span className="figure">
-          <img src={figurePath(name)} alt={alt ?? ""} loading="lazy" />
+          <img className={name.endsWith(".svg") ? "drawing" : undefined} src={figurePath(name)} alt={alt ?? ""} loading="lazy" />
           {alt && <span className="caption">{alt}</span>}
         </span>
       );

@@ -2,6 +2,7 @@ import { type MouseEvent, useEffect, useRef } from "react";
 import { Contents } from "@/handbook/adapter/inbound/Contents";
 import { homePath } from "@/handbook/adapter/inbound/links";
 import { groupOf } from "@/handbook/domain/page";
+import { ThemeButtons } from "@/shared/ui/ThemeButtons";
 
 /** 좁은 화면의 차례. 지금 어디인지 보이는 줄을 누르면 왼쪽에서 서랍이 나온다. */
 export function ContentsDrawer({ slug }: { slug: string }) {
@@ -35,6 +36,7 @@ export function ContentsDrawer({ slug }: { slug: string }) {
             <a className="tile brand" href={homePath()}>
               blueprint
             </a>
+            <ThemeButtons />
             <button type="button" className="tile" onClick={() => drawer.current?.close()}>
               닫기
             </button>

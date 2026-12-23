@@ -8,6 +8,7 @@ import { CONTENTS, pageSlug, resolveLink, wholeText } from "@/handbook/domain/pa
 import { QUESTIONS } from "@/handbook/domain/question";
 import { splitByMatch } from "@/handbook/domain/search";
 import { handbook } from "@/handbook/infrastructure/assembly";
+import { THEME_KEY } from "@/shared/ui/themeChoice";
 
 describe("구조 탐색기", () => {
   it.each(LANGUAGES)("%s 문서에서 다섯 계층의 코드를 모두 읽는다", async (language) => {
@@ -139,4 +140,15 @@ it("글 이름만 맞으면 글 하나만 나오고, 부제와 요약으로도 �
   expect((await handbook.search("옛이야기"))[0]?.slug).toBe("methodology/00-prologue");
   expect((await handbook.search("코드를 작성하는 시간보다"))[0]?.slug).toBe("methodology/01-clean-architecture");
   expect((await handbook.search("rust 폴더")).some((hit) => hit.slug === "languages/rust" && hit.sectionTitle === "폴더")).toBe(true);
+});
+
+it("요약에만 있는 말로 찾으면 요약을 펼치는 주소로 간다", async () => {
+  expect(await handbook.search("58%가")).toMatchObject([{ slug: "methodology/01-clean-architecture", sectionId: "요약" }]);
+  for (const link of CONTENTS.flatMap((group) => group.pages)) {
+    expect((await handbook.readPage(link.slug))?.sections.map((section) => section.id), link.slug).not.toContain("요약");
+  }
+});
+
+it("화면이 그려지기 전의 스크립트가 같은 이름으로 고른 색을 읽는다", () => {
+  expect(readFileSync("index.html", "utf8")).toContain(`localStorage.getItem("${THEME_KEY}")`);
 });

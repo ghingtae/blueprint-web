@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { type Destination, focusReadingPlace, isReadingPlace, noteScroll, scrollToDestination } from "@/app/scrollTo";
-import { readTab, writeTab } from "@/app/tabStorage";
+import { type Destination, isReadingPlace, noteScroll, scrollToDestination } from "@/app/scrollTo";
+import { readStored, writeStored } from "@/core/platform/browserStorage";
 import { decodePath } from "@/handbook/adapter/inbound/links";
 
 // 방문 기록마다 읽던 자리를 기억한다. 새로고침해도 남게 sessionStorage 에 옮겨 둔다.
 const STORAGE = "blueprint:positions";
-const positions = new Map<string, number>(JSON.parse(readTab(STORAGE) ?? "[]"));
+const positions = new Map<string, number>(JSON.parse(readStored("sessionStorage", STORAGE) ?? "[]"));
 let entry = "";
-let shown = location.pathname;
 
 const newKey = () => `${Date.now()}-${Math.random()}`;
 const keyOf = (state: unknown) => (typeof state === "object" && state !== null && "key" in state ? String(state.key) : null);
@@ -33,7 +32,6 @@ export function useLocation() {
 
   // 앞의 글에도 같은 id 가 있을 수 있다. 목적지를 찾기 전에 화면부터 바꾼다.
   const show = useCallback((next: string) => {
-    shown = next;
     flushSync(() => setPathname(next));
   }, []);
 
@@ -63,16 +61,14 @@ export function useLocation() {
       remember();
     };
     const back = (event: PopStateEvent) => {
-      const moved = shown !== location.pathname;
       // 검색창이나 차례 서랍이 바뀐 화면을 가리지 않게 한다.
       for (const dialog of document.querySelectorAll<HTMLDialogElement>("dialog[open]")) dialog.close();
       show(location.pathname);
-      if (moved) focusStart();
+      focusStart();
       arrive(event.state);
-      if (!moved && !focusReadingPlace()) focusStart();
     };
     const save = () => {
-      writeTab(STORAGE, JSON.stringify([...positions].slice(-50)));
+      writeStored("sessionStorage", STORAGE, JSON.stringify([...positions].slice(-50)));
     };
     const click = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

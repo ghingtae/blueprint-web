@@ -83,6 +83,9 @@ export function resolveLink(fromSlug: string, href: string): { slug: string; has
   return { slug: segments.join("/"), hash };
 }
 
+/** 접어 둔 요약의 절 주소. */
+export const ABSTRACT_ID = "요약";
+
 /** 차례에 적힌 이름. 글의 큰 제목과 다를 수 있다. */
 export function contentsTitle(slug: string): string {
   return groupOf(slug)?.pages.find((page) => page.slug === slug)?.title ?? "";
