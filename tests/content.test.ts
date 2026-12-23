@@ -151,6 +151,21 @@ it("요약에만 있는 말로 찾으면 요약을 펼치는 주소로 간다", 
   }
 });
 
-it("화면이 그려지기 전의 스크립트가 같은 이름으로 고른 색을 읽는다", () => {
-  expect(readFileSync("index.html", "utf8")).toContain(`localStorage.getItem("${THEME_KEY}")`);
+it.each([
+  { stored: null, systemLight: true, theme: "dark" },
+  { stored: "light", systemLight: false, theme: "light" },
+  { stored: "dark", systemLight: true, theme: "dark" },
+  { stored: "system", systemLight: true, theme: "light" },
+  { stored: "system", systemLight: false, theme: "dark" },
+])("그려지기 전에 $stored 를 읽으면 $theme 로 연다 (시스템 라이트: $systemLight)", ({ stored, systemLight, theme }) => {
+  const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync("index.html", "utf8"))?.[1] ?? "";
+  const open = (pathname: string) => {
+    const dataset: Record<string, string> = {};
+    const localStorage = { getItem: (key: string) => (key === THEME_KEY ? stored : null) };
+    const names = ["document", "localStorage", "matchMedia", "location"];
+    new Function(...names, script)({ documentElement: { dataset } }, localStorage, () => ({ matches: systemLight }), { pathname });
+    return dataset;
+  };
+  expect(open("/blueprint-web/read/languages/rust")).toEqual({ screen: "read", theme });
+  expect(open("/blueprint-web/")).toEqual({ screen: "home", theme });
 });

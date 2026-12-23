@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { ThemeButtons, ThemeIcon } from "@/shared/ui/ThemeButtons";
+import { Icon } from "@/shared/ui/Icon";
+import { ThemeButtons } from "@/shared/ui/ThemeButtons";
 import { useTheme } from "@/shared/ui/themeChoice";
 import { useDismiss } from "@/shared/ui/useDismiss";
 
@@ -13,8 +14,8 @@ export function ThemeMenu() {
   useDismiss(open, toggle, panel, close);
   return (
     <div className="theme-menu">
-      <button ref={toggle} type="button" className="tile" aria-label="화면 색 고르기" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <ThemeIcon theme={theme} />
+      <button ref={toggle} type="button" className="icon-button" aria-label="화면 색 고르기" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Icon name={theme} />
       </button>
       {open && (
         <div ref={panel} className="theme-panel" onClick={() => toggle.current?.focus()}>

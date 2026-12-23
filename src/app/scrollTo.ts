@@ -1,3 +1,5 @@
+import { READING_LINE } from "@/handbook/adapter/inbound/usePageViewModel";
+
 /** 읽던 자리. open 은 펼쳐 둔 접는 글의 id 다. 접힌 채로 돌아가면 같은 y 라도 다른 글이 보인다. */
 export type Place = { y: number; open: string[] };
 export type Destination = Place | { id: string };
@@ -46,8 +48,6 @@ function reach(destination: Destination): boolean {
   scrollTo(0, destination.y);
   return Math.abs(scrollY - destination.y) < 2;
 }
-
-const READING_LINE = 140;
 
 /** 화면 위쪽을 지난 마지막 절. 첫 절보다 위에 있으면 없다. */
 function readingPlace(): HTMLElement | undefined {

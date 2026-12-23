@@ -1,8 +1,5 @@
 import { useCallback, useRef, useState } from "react";
 import { homePath, pagePath } from "@/handbook/adapter/inbound/links";
-import { groupOf } from "@/handbook/domain/page";
-import { ThemeButtons } from "@/shared/ui/ThemeButtons";
-import { ThemeMenu } from "@/shared/ui/ThemeMenu";
 import { useDismiss } from "@/shared/ui/useDismiss";
 
 const MENU = [
@@ -11,9 +8,9 @@ const MENU = [
   { label: "bcode", slug: "harness/index" },
 ];
 
-export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: () => void }) {
-  const here = slug === null ? null : groupOf(slug);
-  // 좁은 첫 화면에서만 쓴다. 넓으면 메뉴가 늘 보이고, 좁은 글 화면에서는 책 차례 서랍이 메뉴다.
+/** 첫 화면의 머리. 도면에 붙인 이름표다. */
+export function HomeHeader({ onSearch }: { onSearch: () => void }) {
+  // 좁은 화면에서만 쓴다. 넓으면 메뉴가 늘 보인다.
   const [open, setOpen] = useState(false);
 
   const button = useRef<HTMLButtonElement>(null);
@@ -22,7 +19,7 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
   useDismiss(open, button, menu, close);
 
   return (
-    <header className={slug === null ? "top top-over" : "top"}>
+    <header className="top">
       <a className="tile brand" href={homePath()}>
         blueprint
       </a>
@@ -31,14 +28,13 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
       </button>
       <nav ref={menu} id="menu" aria-label="주요 메뉴" data-open={open || undefined}>
         {MENU.map((item) => (
-          <a className="tile" key={item.slug} href={pagePath(item.slug)} aria-current={here && here === groupOf(item.slug) ? "true" : undefined}>
+          <a className="tile" key={item.slug} href={pagePath(item.slug)}>
             {item.label}
           </a>
         ))}
         <a className="tile" href={`${homePath()}#faq`}>
           FAQ
         </a>
-        <ThemeButtons />
       </nav>
       <div className="top-end">
         <button type="button" className="tile" onClick={onSearch}>
@@ -47,7 +43,6 @@ export function SiteHeader({ slug, onSearch }: { slug: string | null; onSearch: 
         <a className="tile tile-strong" href={pagePath("harness/install")}>
           설치하기
         </a>
-        <ThemeMenu />
       </div>
     </header>
   );

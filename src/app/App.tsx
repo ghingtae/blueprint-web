@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { HomeHeader } from "@/app/HomeHeader";
 import { HomeScreen } from "@/app/HomeScreen";
 import { ICONS } from "@/app/icons";
+import { ReadHeader } from "@/app/ReadHeader";
 import { ScreenBoundary } from "@/app/ScreenBoundary";
 import { SiteFooter } from "@/app/SiteFooter";
-import { SiteHeader } from "@/app/SiteHeader";
 import { useFavicon } from "@/app/useFavicon";
 import { useLocation } from "@/app/useLocation";
 import { slugFromPath } from "@/handbook/adapter/inbound/links";
@@ -21,6 +22,12 @@ export function App() {
   const [searching, setSearching] = useState(false);
   const slug = slugFromPath(pathname);
   useFavicon(ICONS[(slug !== null && groupOf(slug)?.key) || "home"]);
+
+  // 첫 화면은 도트로 그린 도면 하나이고, 글 화면은 색을 고르는 문서다. theme.css 가 이 값으로 나눈다.
+  const screen = slug === null ? "home" : "read";
+  useLayoutEffect(() => {
+    document.documentElement.dataset["screen"] = screen;
+  }, [screen]);
 
   useEffect(() => {
     const open = (event: KeyboardEvent) => {
@@ -41,17 +48,22 @@ export function App() {
       <a className="skip" href="#main">
         본문으로 건너뛰기
       </a>
-      <SiteHeader slug={slug} onSearch={() => setSearching(true)} />
       {slug === null ? (
-        <HomeScreen />
+        <>
+          <HomeHeader onSearch={() => setSearching(true)} />
+          <HomeScreen />
+          <SiteFooter />
+        </>
       ) : (
-        <ScreenBoundary>
-          <Suspense fallback={<main className="page" />}>
-            <ReadScreen handbook={handbook} slug={slug} />
-          </Suspense>
-        </ScreenBoundary>
+        <>
+          <ReadHeader slug={slug} onSearch={() => setSearching(true)} />
+          <ScreenBoundary>
+            <Suspense fallback={<main className="page" />}>
+              <ReadScreen handbook={handbook} slug={slug} />
+            </Suspense>
+          </ScreenBoundary>
+        </>
       )}
-      <SiteFooter afterPaper={slug !== null} />
       {searching && (
         <SearchDialog
           handbook={handbook}

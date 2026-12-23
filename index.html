@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <script>
-      // 고른 색을 화면이 그려지기 전에 정한다. 기본은 다크다. (src/shared/ui/themeChoice.ts)
+      // 고른 색을 화면이 그려지기 전에 정한다. 기본은 다크다. 첫 화면은 색이 하나다. (src/shared/ui/themeChoice.ts)
       (() => {
         let theme = null;
         try {
           theme = localStorage.getItem("blueprint:theme");
         } catch {}
         const light = theme === "light" || (theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+        const home = location.pathname.endsWith("/") && !location.pathname.includes("/read/");
+        document.documentElement.dataset.screen = home ? "home" : "read";
         document.documentElement.dataset.theme = light ? "light" : "dark";
       })();
     </script>

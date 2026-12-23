@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Icon } from "@/shared/ui/Icon";
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, icon = false }: { text: string; label: string; icon?: boolean }) {
   const [result, setResult] = useState<"idle" | "copied" | "failed">("idle");
   async function copy() {
     try {
@@ -14,6 +15,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   }
   return (
     <button type="button" className="copy" onClick={copy} aria-live="polite">
+      {icon && <Icon name={result === "copied" ? "check" : "copy"} />}
       {result === "copied" ? "복사했습니다" : result === "failed" ? "복사하지 못했습니다" : label}
     </button>
   );

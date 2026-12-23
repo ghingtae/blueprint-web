@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import type { Handbook } from "@/handbook/application/handbook";
 import type { Page } from "@/handbook/domain/page";
 
+/** 절의 머리가 이 줄을 지나면 그 절을 읽는 중이다. 고정된 머리 두 줄 바로 아래다. */
+export const READING_LINE = 160;
+
 export type PageState =
   | { status: "loading" }
   | { status: "missing" }
@@ -32,7 +35,7 @@ export function useCurrentSection(ids: string[]): string | null {
   const key = ids.join(" ");
   useEffect(() => {
     const update = () => {
-      const passed = key.split(" ").filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < 140);
+      const passed = key.split(" ").filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < READING_LINE);
       setCurrent(passed.at(-1) ?? null);
     };
     update();

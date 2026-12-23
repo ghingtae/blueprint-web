@@ -7,6 +7,7 @@ import { useCurrentSection, usePageViewModel } from "@/handbook/adapter/inbound/
 import type { Handbook } from "@/handbook/application/handbook";
 import { ABSTRACT_ID, groupOf, neighbors, type Page, wholeText } from "@/handbook/domain/page";
 import { CopyButton } from "@/shared/ui/CopyButton";
+import { Icon } from "@/shared/ui/Icon";
 import { ReloadButton } from "@/shared/ui/ReloadButton";
 
 // 한글은 낱말 안에서 줄을 바꾸지 않지만 닫는 괄호 뒤는 예외다. "(SDD)과"가 갈라지지 않게 붙인다.
@@ -28,7 +29,7 @@ function PageView({ page }: { page: Page }) {
           <p className="page-group">{groupOf(page.slug)?.title}</p>
           <div className="page-title">
             <h1>{joined(page.title)}</h1>
-            <CopyButton text={wholeText(page)} label="글 전체 복사" />
+            <CopyButton text={wholeText(page)} label="글 전체 복사" icon />
           </div>
           {page.subtitle && <p className="subtitle">{page.subtitle}</p>}
           {page.byline && <p className="byline">{page.byline}</p>}
@@ -45,19 +46,27 @@ function PageView({ page }: { page: Page }) {
         <nav className="neighbors" aria-label="이전과 다음 글">
           {previous && (
             <a href={pagePath(previous.slug)} rel="prev">
-              <span>이전</span>
               {previous.title}
+              <span>
+                <Icon name="previous" size={14} /> 이전
+              </span>
             </a>
           )}
           {next && (
             <a href={pagePath(next.slug)} rel="next">
-              <span>다음</span>
               {next.title}
+              <span>
+                다음 <Icon name="next" size={14} />
+              </span>
             </a>
           )}
         </nav>
+        <footer className="page-end">
+          <a href={pagePath("contributing")}>책 고치는 방법</a>
+          <a href="https://github.com/ghingtae/blueprint">GitHub</a>
+        </footer>
       </main>
-      <nav className="ruler" aria-label="이 글의 목차">
+      <nav className="outline" aria-label="이 글의 목차">
         <h2>이 글의 목차</h2>
         <ol>
           {outline.map((section) => (
