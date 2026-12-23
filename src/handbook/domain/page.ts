@@ -47,6 +47,7 @@ export const CONTENTS: PageGroup[] = [
       { slug: "harness/install", title: "설치와 사용" },
       { slug: "harness/index", title: "도구 안내" },
       { slug: "harness/rules", title: "규칙 목록" },
+      { slug: "harness/conventions", title: "레포 이름과 워크플로" },
       { slug: "contributing", title: "고치는 방법" },
     ],
   },
