@@ -1,5 +1,6 @@
 // 파비콘을 src/app/icons/ 에 쓴다. 살짝 돌린 2×2 큐브의 뼈대이고 색만 다르다.
 // 색마다 두 장이다. <색>.svg 는 원 안의 큐브, <색>-bare.svg 는 원 없이 꽉 찬 큐브다.
+// 글 화면의 이름 앞에도 같은 큐브를 쓴다. src/shared/ui/cube.svg 는 그 모양이고, 색은 theme.css 의 .cube 가 글자색으로 칠한다.
 // 색은 theme.css 의 --azure, --vermilion, --on-color 를 읽는다. 검은색은 어두운 바탕(--sheet)과 같다.
 // 사용법: node scripts/draw-icons.mjs
 // HTML 에 적는 PNG 는 맥에서 만든다: sips -s format png -z 128 128 src/app/icons/<색>.svg --out public/icons/<색>-cube.png
@@ -57,3 +58,4 @@ for (const [name, { circle, cube: line, bare, ring, faces }] of Object.entries(C
   const filled = faces ? `<path fill="${faces}" d="${BARE_FACES}"/>` : "";
   writeFileSync(`src/app/icons/${name}-bare.svg`, svg(`${filled}<g fill="none" stroke="${bare}" stroke-linecap="round">${BARE}</g>`));
 }
+writeFileSync("src/shared/ui/cube.svg", svg(`<g fill="none" stroke="#000" stroke-linecap="round">${BARE}</g>`));

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { decodePath } from "@/handbook/adapter/inbound/links";
 import type { Handbook } from "@/handbook/application/handbook";
 import type { Page } from "@/handbook/domain/page";
 
@@ -29,15 +30,19 @@ export function usePageViewModel(handbook: Handbook, slug: string): PageState {
   return of === slug ? state : { status: "loading" };
 }
 
-/** 화면 위쪽을 지난 마지막 제목의 id 를 돌려준다. */
+/** 화면 위쪽을 지난 마지막 제목의 id 를 돌려준다. 글 끝의 짧은 절은 위쪽까지 올라오지 못하므로, 끝에 닿으면 주소가 가리키는 절이나 마지막 절로 본다. */
 export function useCurrentSection(ids: string[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   const key = ids.join(" ");
   useEffect(() => {
     const update = () => {
       const line = readingLine();
-      const passed = key.split(" ").filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < line);
-      setCurrent(passed.at(-1) ?? null);
+      const all = key.split(" ");
+      const passed = all.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < line);
+      const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      const unreached = all.slice(passed.length);
+      const named = decodePath(location.hash.slice(1));
+      setCurrent((atEnd && (unreached.includes(named) ? named : unreached.at(-1))) || (passed.at(-1) ?? null));
     };
     update();
     addEventListener("scroll", update, { passive: true });

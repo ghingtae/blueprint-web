@@ -37,7 +37,7 @@ export function ContentsDrawer({ slug }: { slug: string }) {
         <div className="drawer-body">
           <div className="drawer-top">
             <a className="docs-brand" href={homePath()}>
-              <Icon name="cube" size={20} />
+              <span className="cube" />
               blueprint
             </a>
             <ThemeButtons />

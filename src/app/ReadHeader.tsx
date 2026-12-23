@@ -16,7 +16,7 @@ export function ReadHeader({ slug, onSearch }: { slug: string; onSearch: () => v
     <header className="docs-top">
       <div className="docs-bar">
         <a className="docs-brand" href={homePath()}>
-          <Icon name="cube" size={20} />
+          <span className="cube" />
           blueprint
         </a>
         <button type="button" className="docs-search" aria-label="검색" onClick={onSearch}>

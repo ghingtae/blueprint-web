@@ -852,6 +852,15 @@ kbd {
   text-decoration: none;
 }
 
+/* 파비콘과 같은 큐브를 이름과 같은 색으로 칠한다. */
+.cube {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentcolor;
+  mask: url("./cube.svg") center / contain no-repeat;
+}
+
 .docs-search {
   display: flex;
   gap: 0.6rem;
