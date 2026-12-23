@@ -2,7 +2,7 @@
 
 blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 
-이 레포는 팀 공통 아키텍처를 쓴다. 코드를 쓰기 전에 bcode 의 arch 스킬을 읽는다.
+이 레포는 팀 공통 아키텍처를 쓴다. 코드를 쓰기 전에 bcode 의 mode 스킬을 읽는다.
 규칙은 서비스 크기와 관계없이 같고, 예외를 두지 않는다.
 
 ## 컨텍스트
@@ -28,4 +28,6 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 - 그림 크기 다시 적기: `node scripts/figure-sizes.ts`. 글을 가져올 때는 저절로 돈다
 - 파비콘 다시 그리기: `node scripts/draw-icons.mjs`
 - 픽셀 글꼴 다시 만들기: `python3 scripts/subset-fonts.py <galmuri dist>`. 테스트가 빠진 글자를 알리면 돌린다
+- 문서: `Docs/structure.md` 는 코드에서 만든다. 손으로 고치지 않고 bcode 의 docs 스킬로 다시 만든다. `Docs/domains/` 는 업무 규칙이 바뀌면 함께 고친다
+- 커밋·푸시 전 검사: 새로 받은 컴퓨터에서 한 번 켠다. `git config core.hooksPath .githooks`
 - 구조 검사: `python3 <blueprint>/archcheck/archcheck.py`
