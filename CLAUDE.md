@@ -15,7 +15,7 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 ## 브랜치
 
 - 작업은 `develop` 에서 가지를 내고 `develop` 으로 PR 을 연다. `main` 과 `develop` 에 바로 푸시하지 않는다.
-- PR 은 `ci` 의 `check` 와 `arch` 가 본다.
+- GitHub 는 PR 을 검사하지 않는다. 푸시할 때 `.githooks/pre-push` 가 구조, 타입, 테스트, 빌드를 이 컴퓨터에서 검사한다.
 - 환경은 공개 사이트(`prod`) 하나다. `main` 에 합쳐도 배포되지 않는다. `main` 에 `v1.2.3` 꼴의 태그를 붙이고 `deploy-prod` 를 그 태그로 실행한다. 되돌릴 때는 예전 태그로 실행한다.
 - 배포는 사람이 하자고 한 뒤에만 한다. 배포 순서는 `_deploy.yml` 에만 적는다.
 - 급한 수정만 `main` 에서 `hotfix/` 가지를 내고, 합친 뒤 `develop` 에도 넣는다.
