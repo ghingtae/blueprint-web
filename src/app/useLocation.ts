@@ -1,27 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { type Destination, isReadingPlace, noteScroll, scrollToDestination } from "@/app/scrollTo";
+import { currentPlace, type Destination, isReadingPlace, noteScroll, type Place, scrollToDestination } from "@/app/scrollTo";
 import { readStored, writeStored } from "@/core/platform/browserStorage";
 import { decodePath } from "@/handbook/adapter/inbound/links";
 
 // 방문 기록마다 읽던 자리를 기억한다. 새로고침해도 남게 sessionStorage 에 옮겨 둔다.
-const STORAGE = "blueprint:positions";
-const positions = new Map<string, number>(JSON.parse(readStored("sessionStorage", STORAGE) ?? "[]"));
+const STORAGE = "blueprint:places";
+const positions = new Map<string, Place>(JSON.parse(readStored("sessionStorage", STORAGE) ?? "[]"));
 let entry = "";
 
 const newKey = () => `${Date.now()}-${Math.random()}`;
 const keyOf = (state: unknown) => (typeof state === "object" && state !== null && "key" in state ? String(state.key) : null);
 
 function destination(key: string | null): Destination {
-  const y = key === null ? undefined : positions.get(key);
-  const id = location.hash ? decodePath(location.hash.slice(1)) : undefined;
-  if (y !== undefined) return { y, id };
-  return id === undefined ? { y: 0 } : { id };
+  const place = key === null ? undefined : positions.get(key);
+  if (place) return place;
+  return location.hash ? { id: decodePath(location.hash.slice(1)) } : { y: 0, open: [] };
 }
 
 /** 목적지에 닿기 전의 위치를 적으면 다음에 돌아왔을 때 그 절로 가지 못한다. */
 function remember() {
-  if (isReadingPlace()) positions.set(entry, scrollY);
+  if (isReadingPlace()) positions.set(entry, currentPlace());
 }
 
 /** 새 화면은 처음부터 읽는다. 키보드의 다음 Tab 이 앞 화면의 링크가 아니라 맨 위에서 시작하게 한다. */
@@ -79,11 +78,14 @@ export function useLocation() {
       go(link.href);
     };
     addEventListener("scroll", scrolled, { passive: true });
+    // 접는 글을 여닫는 것은 스크롤 없이도 자리를 바꾼다. toggle 은 위로 올라오지 않는다.
+    document.addEventListener("toggle", remember, true);
     addEventListener("popstate", back);
     addEventListener("pagehide", save);
     document.addEventListener("click", click);
     return () => {
       removeEventListener("scroll", scrolled);
+      document.removeEventListener("toggle", remember, true);
       removeEventListener("popstate", back);
       removeEventListener("pagehide", save);
       document.removeEventListener("click", click);

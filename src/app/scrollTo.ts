@@ -1,5 +1,15 @@
-/** id 는 주소가 가리키는 절이다. 돌아온 화면은 y 로 가되, 그 절이 접힌 자리면 똑같이 펼친다. */
-export type Destination = { y: number; id?: string } | { id: string };
+/** 읽던 자리. open 은 펼쳐 둔 접는 글의 id 다. 접힌 채로 돌아가면 같은 y 라도 다른 글이 보인다. */
+export type Place = { y: number; open: string[] };
+export type Destination = Place | { id: string };
+
+const foldings = () => [...document.querySelectorAll<HTMLDetailsElement>("#main details[id]")];
+
+export const currentPlace = (): Place => ({
+  y: scrollY,
+  open: foldings()
+    .filter((folding) => folding.open)
+    .map((folding) => folding.id),
+});
 
 const GIVE_UP = 60_000;
 const SETTLED = 1_000;
@@ -21,13 +31,18 @@ export function noteScroll() {
 const hasContent = () => document.getElementById("main") !== null;
 
 function reach(destination: Destination): boolean {
-  if (!hasContent()) return false;
-  const target = destination.id === undefined ? null : document.getElementById(destination.id);
-  target?.closest("details")?.setAttribute("open", "");
-  if (!("y" in destination)) {
+  if (!hasContent()) {
+    scrollTo(0, 0);
+    return false;
+  }
+  if ("id" in destination) {
+    const target = document.getElementById(destination.id);
+    // 닿은 뒤에는 사람이 접은 것을 다시 펼치지 않는다.
+    if (!settled) target?.closest("details")?.setAttribute("open", "");
     target?.scrollIntoView();
     return target !== null;
   }
+  if (!settled) for (const folding of foldings()) folding.open = destination.open.includes(folding.id);
   scrollTo(0, destination.y);
   return Math.abs(scrollY - destination.y) < 2;
 }
@@ -36,7 +51,7 @@ const READING_LINE = 140;
 
 /** 화면 위쪽을 지난 마지막 절. 첫 절보다 위에 있으면 없다. */
 function readingPlace(): HTMLElement | undefined {
-  return [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section)[id]")].findLast(
+  return [...document.querySelectorAll<HTMLElement>("#main :is(h2, h3, h4, section, details)[id]")].findLast(
     (place) => place.getBoundingClientRect().top < READING_LINE,
   );
 }
@@ -59,7 +74,7 @@ export function scrollToDestination(destination: Destination) {
     if (reach(destination) && !settled) {
       settled = true;
       deadline = Date.now() + SETTLED;
-      const place = "y" in destination ? readingPlace() : document.getElementById(destination.id);
+      const place = "id" in destination ? document.getElementById(destination.id) : readingPlace();
       if (place) focus(place);
     }
   };

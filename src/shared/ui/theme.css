@@ -24,6 +24,7 @@
   --quiet: light-dark(#6a6c73, #88888f);
   --link: light-dark(#c02f10, #ff6040);
   --code: light-dark(#0e1520, #151517);
+  --code-raised: light-dark(#222d3d, #29292d);
   --sheet: #131a26;
   --chalk: #eef0f2;
   --on-color: #0b1220;
@@ -289,7 +290,11 @@ kbd {
 }
 
 /* 첫 화면: 도면 한 장 */
+/* 도면은 어느 화면 색에서나 같다. */
 .sheet {
+  --code: #0e1520;
+  --code-raised: #222d3d;
+
   padding: clamp(2rem, 4vw, 3.5rem) var(--edge) clamp(2.5rem, 5vw, 4.5rem);
   overflow: clip;
   background: var(--sheet);
@@ -1338,7 +1343,7 @@ th {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
-  background: light-dark(#222d3d, #29292d);
+  background: var(--code-raised);
   color: #d5dbe2;
   opacity: 0;
 }
