@@ -7,8 +7,8 @@ on:
 
 jobs:
   arch:
-    uses: ghingtae/blueprint/.github/workflows/arch.yml@v0.2.4
+    uses: ghingtae/tool-rust-blueprint-bcode/.github/workflows/arch.yml@v0.2.6
     with:
-      harness_repo: ghingtae/blueprint
-      harness_ref: v0.2.4
+      harness_repo: ghingtae/tool-rust-blueprint-bcode
+      harness_ref: v0.2.6
       contract_generate: ""

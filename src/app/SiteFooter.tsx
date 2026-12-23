@@ -16,7 +16,7 @@ export function SiteFooter() {
             </a>
           ))}
           <a href={pagePath("contributing")}>책 고치는 방법</a>
-          <a href="https://github.com/ghingtae/blueprint">GitHub</a>
+          <a href="https://github.com/ghingtae/tool-rust-blueprint-bcode">GitHub</a>
         </nav>
       </div>
       <DitherText className="wordmark" text="blueprint" width={760} />

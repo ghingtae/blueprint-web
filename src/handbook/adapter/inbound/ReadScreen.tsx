@@ -78,7 +78,7 @@ function PageView({ page }: { page: Page }) {
         </nav>
         <footer className="page-end">
           <a href={pagePath("contributing")}>책 고치는 방법</a>
-          <a href="https://github.com/ghingtae/blueprint">GitHub</a>
+          <a href="https://github.com/ghingtae/tool-rust-blueprint-bcode">GitHub</a>
         </footer>
       </main>
       <nav ref={contents} className="outline" aria-label="이 글의 목차">
