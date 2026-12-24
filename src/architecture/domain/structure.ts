@@ -1,6 +1,6 @@
 import type { Place } from "@/architecture/domain/place";
 
-export const LANGUAGES = ["rust", "python", "react", "swift", "kotlin"] as const;
+export const LANGUAGES = ["rust", "node", "java", "python", "react", "next", "swift", "kotlin"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export type SourceFile = {

@@ -15,8 +15,8 @@ export const QUESTIONS: Question[] = [
   {
     question: "언어가 달라도 정말 폴더가 같나요?",
     answer:
-      "업무 폴더 안의 계층은 모든 언어에서 같습니다. 달라지는 것은 맨 위 폴더 이름과 파일을 묶는 단위입니다. Rust는 계층마다 crate를, Swift는 target을 두고, Python과 React는 폴더로 나눕니다.",
-    source: { slug: "languages/index", section: "같은-자리-다른-파일", label: "다섯 언어를 나란히 보기" },
+      "업무 폴더 안의 계층은 모든 언어에서 같습니다. 달라지는 것은 맨 위 폴더 이름과 파일을 묶는 단위입니다. Rust는 계층마다 crate를, Swift는 target을 두고, 나머지 언어는 폴더로 나눕니다. 다만 Kotlin은 domain을 따로 빌드합니다.",
+    source: { slug: "languages/index", section: "같은-자리-다른-파일", label: "언어마다 나란히 보기" },
   },
   {
     question: "화면 두 개짜리 작은 서비스도 이렇게 나눠야 하나요?",
@@ -43,8 +43,9 @@ export const QUESTIONS: Question[] = [
     source: { slug: "harness/install", section: "켜지면-일어나는-일", label: "켜지면 일어나는 일 모두 보기" },
   },
   {
-    question: "Next.js나 Java로 만든 서비스는요?",
-    answer: "Next.js, Node.js 서버, Java는 아직 이 책과 bcode가 다루지 않습니다. 쓰는 서비스가 생길 때 더합니다.",
+    question: "어떤 언어를 쓸 수 있나요?",
+    answer:
+      "Rust, Node.js, Java, Python, React, Next.js, Swift, Kotlin을 다룹니다. Go, C#, Vue처럼 여기에 없는 언어와 프레임워크는 아직 이 책과 bcode가 다루지 않습니다.",
     source: { slug: "languages/index", section: "아직-없는-언어", label: "아직 없는 언어 보기" },
   },
 ];

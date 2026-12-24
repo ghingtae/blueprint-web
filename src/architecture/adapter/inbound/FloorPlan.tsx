@@ -54,6 +54,8 @@ export function FloorPlan(props: {
         const files = filesIn(structure, place).filter((file) => !file.name.endsWith(".toml"));
         const title = place === "infrastructure" ? `${structure.context}/infrastructure` : PLACE_TEXT[place].folder;
         const shown = files.slice(0, place === "application" ? 1 : place === "domain" ? 2 : 3);
+        // 화면이 좁을수록 글자가 방에 견줘 커진다. 그때도 벽을 넘지 않는 길이다. app 방은 다른 방보다 좁다.
+        const longest = place === "app" ? 16 : 20;
         return (
           <g
             key={place}
@@ -78,7 +80,7 @@ export function FloorPlan(props: {
               h >= 100 &&
               shown.map((file, index) => (
                 <text key={file.path} className="room-file" x={x + 12} y={y + 68 + index * 18}>
-                  {file.name.length > 20 ? `${file.name.slice(0, 19)}…` : file.name}
+                  {file.name.length > longest ? `${file.name.slice(0, longest - 3)}…` : file.name}
                 </text>
               ))}
           </g>
