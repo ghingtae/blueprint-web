@@ -22,7 +22,7 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 
 ## 명령
 
-- 빌드: `npm run build`
+- 빌드: `npm run build`. 구조를 어기면 실패한다. 검사하는 bcode 의 버전은 `package.json` 에 적은 태그다
 - 테스트: `npm test`
 - 책의 글 가져오기: `npm run content -- <blueprint 레포 경로>`. `content/` 는 여기서 고치지 않는다
 - 그림 크기 다시 적기: `node scripts/figure-sizes.ts`. 글을 가져올 때는 저절로 돈다
@@ -30,4 +30,4 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 - 픽셀 글꼴 다시 만들기: `python3 scripts/subset-fonts.py <galmuri dist>`. 테스트가 빠진 글자를 알리면 돌린다
 - 문서: `Docs/structure.md` 는 코드에서 만든다. 손으로 고치지 않고 bcode 의 docs 스킬로 다시 만든다. `Docs/domains/` 는 업무 규칙이 바뀌면 함께 고친다
 - 커밋·푸시 전 검사: 새로 받은 컴퓨터에서 한 번 켠다. `git config core.hooksPath .githooks`
-- 구조 검사: `python3 <blueprint>/archcheck/archcheck.py`
+- 구조 검사: `node_modules/bcode/bin/bcode check`
