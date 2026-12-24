@@ -23,6 +23,7 @@ blueprint 책을 읽고, 구조를 직접 눌러 보며 익히는 웹
 ## 명령
 
 - 빌드: `npm run build`. 구조를 어기면 실패한다. 검사하는 bcode 의 버전은 `package.json` 에 적은 태그다
+- bcode 올리기: `npm install -D bcode@github:ghingtae/tool-rust-blueprint-bcode#v<버전>`. `package.json` 의 숫자만 바꾸면 옛 것이 그대로 남는다
 - 테스트: `npm test`
 - 책의 글 가져오기: `npm run content -- <blueprint 레포 경로>`. `content/` 는 여기서 고치지 않는다
 - 그림 크기 다시 적기: `node scripts/figure-sizes.ts`. 글을 가져올 때는 저절로 돈다
