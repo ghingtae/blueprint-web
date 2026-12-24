@@ -15,7 +15,7 @@ export const QUESTIONS: Question[] = [
   {
     question: "언어가 달라도 정말 폴더가 같나요?",
     answer:
-      "업무 폴더 안의 계층은 모든 언어에서 같습니다. 달라지는 것은 맨 위 폴더 이름과 파일을 묶는 단위입니다. Rust는 계층마다 crate를, Swift는 target을 두고, 나머지 언어는 폴더로 나눕니다.",
+      "업무 폴더 안의 계층은 모든 언어에서 같습니다. 달라지는 것은 맨 위 폴더 이름과 파일을 묶는 단위입니다. Rust는 계층마다 crate를, Swift는 target을 두고, 나머지 언어는 폴더로 나눕니다. 다만 Kotlin은 domain을 따로 빌드합니다.",
     source: { slug: "languages/index", section: "같은-자리-다른-파일", label: "언어마다 나란히 보기" },
   },
   {

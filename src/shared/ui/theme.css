@@ -319,7 +319,7 @@ kbd {
 }
 
 .languages button {
-  padding: 0.4rem 1rem;
+  padding: 0.4rem 0.85rem;
   border: 1px solid var(--line-dim);
   color: var(--line);
 }
