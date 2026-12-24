@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { bcode } from "bcode/vite";
 import { defineConfig, type Plugin } from "vite";
 import { CONTENTS } from "./src/handbook/domain/page.ts";
 
@@ -29,6 +30,6 @@ function pageFiles(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), pageFiles()],
+  plugins: [bcode(), react(), pageFiles()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });
