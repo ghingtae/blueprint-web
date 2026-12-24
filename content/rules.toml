@@ -5,9 +5,9 @@
 [[rule]]
 id = "A01"
 title = "파일은 정해진 자리에만 둔다"
-rule = "소스 파일은 <컨텍스트>/<계층>/, app/, core/, shared/ui/ 아래에만 둔다. 계층은 domain, application, adapter/inbound, adapter/outbound, infrastructure 다섯 자리뿐이다"
+rule = "소스 파일은 <컨텍스트>/<계층>/, app/, core/, shared/ui/ 아래에만 둔다. 계층은 domain, application, adapter/inbound, adapter/outbound, infrastructure 다섯 자리뿐이다. 소스 루트 밖의 코드는 검사하지 못하므로 import 하지 않는다"
 doc = "1편 8.1절, 9.3절"
-fix = "파일이 하는 일로 자리를 정한다. 업무 규칙은 domain, 유스케이스와 포트는 application, 바깥이 먼저 부르는 코드는 adapter/inbound, 바깥을 부르는 코드는 adapter/outbound, 프레임워크 설정과 조립은 infrastructure 다"
+fix = "파일이 하는 일로 자리를 정한다. 업무 규칙은 domain, 유스케이스와 포트는 application, 바깥이 먼저 부르는 코드는 adapter/inbound, 바깥을 부르는 코드는 adapter/outbound, 프레임워크 설정과 조립은 infrastructure 다. 소스 루트 밖의 코드는 이 자리 가운데 하나로 옮긴다"
 enforced_by = "archcheck"
 
 [[rule]]
@@ -15,7 +15,7 @@ id = "A02"
 title = "컨텍스트는 선언한 것만 쓴다"
 rule = "최상위 폴더는 archcheck.toml 의 contexts 에 적은 컨텍스트, app, core, shared 뿐이다. 컨텍스트 이름은 영문 단수 소문자이고 두 단어 이상은 밑줄로 잇는다"
 doc = "1편 9.3절"
-fix = "새 업무 경계가 맞으면 archcheck.toml 의 contexts 에 이름을 더한다. 기존 컨텍스트의 일이면 그 컨텍스트 안으로 옮긴다. 판단이 서지 않으면 place-feature 스킬을 쓴다"
+fix = "새 업무 경계가 맞으면 archcheck.toml 의 contexts 에 이름을 더한다. 기존 컨텍스트의 일이면 그 컨텍스트 안으로 옮긴다. 판단이 서지 않으면 mode 스킬을 쓴다"
 enforced_by = "archcheck"
 
 [[rule]]
@@ -71,7 +71,7 @@ id = "A09"
 title = "생성된 계약 코드는 손으로 고치지 않는다"
 rule = "archcheck.toml 의 generated 에 적은 경로는 스키마에서 생성한다. 직접 고치지 않는다"
 doc = "1편 8.4절"
-fix = "스키마(OpenAPI, JSON Schema)를 고치고 생성 명령을 다시 돌린다. 순서는 change-contract 스킬을 따른다"
+fix = "스키마(OpenAPI, JSON Schema)를 고치고 생성 명령을 다시 돌린다. 순서는 mode 스킬을 따른다"
 enforced_by = "hook, ci"
 
 [[rule]]
@@ -99,17 +99,26 @@ fix = "구문 오류를 고친다. 새 문법이라 해석하지 못한다면 bl
 enforced_by = "archcheck"
 
 [[rule]]
+id = "A13"
+title = "구조를 지키는 설정은 사람이 승인해야 바뀐다"
+rule = "locked_paths 에 적은 파일(구조 선언, 빌드 설정, 워크플로, 코드 소유자)은 archcheck.toml 이 있는 레포에서 AI가 혼자 고치지 않는다. 고치기 전에 사람에게 묻는다"
+doc = "5편 2.3절, 5.7절"
+fix = "무엇을 왜 바꾸는지 사람에게 설명하고 승인을 받는다. 승인받지 못하면 설정을 그대로 두고 코드를 고친다"
+enforced_by = "hook, review"
+
+[[rule]]
 id = "L01"
 title = "실패를 빈 값으로 삼키지 않는다"
 rule = "없음과 실패를 다른 값으로 돌려준다. 예외를 잡아 빈 값, 기본값, null 로 바꾸지 않는다"
 doc = "1편 9.5절"
 fix = "실패는 실패 그대로 돌려주고, 업무 상태로 바꾸는 판단은 유스케이스에서 한다"
-enforced_by = "archcheck (TypeScript 빈 catch), lint (Python Ruff BLE001, S110), ci"
+enforced_by = "archcheck (TypeScript, Java 빈 catch), lint (Python Ruff BLE001, S110), ci"
 
 [domain_allowed]
 python = []
 typescript = []
 rust = ["std", "core", "alloc", "thiserror", "rust_decimal", "uuid", "chrono"]
+java = ["java."]
 kotlin = ["java.", "javax.", "kotlin."]
 swift = ["Foundation"]
 
@@ -126,4 +135,19 @@ paths = [
   "**/*.mobileprovision",
   "**/.claude/settings.json",
   "**/.claude/settings.local.json",
+]
+
+# archcheck.toml 이 있는 레포에서 AI가 고치려 할 때 사람에게 묻는 파일. 읽는 것은 막지 않는다.
+[locked]
+paths = [
+  "**/archcheck.toml",
+  "**/package.json",
+  "**/vite.config.*",
+  "**/build.rs",
+  "**/.githooks",
+  "**/.githooks/*",
+  "**/.github",
+  "**/.github/workflows",
+  "**/.github/workflows/*",
+  "**/CODEOWNERS",
 ]

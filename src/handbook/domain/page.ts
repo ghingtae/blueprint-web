@@ -34,8 +34,11 @@ export const CONTENTS: PageGroup[] = [
     pages: [
       { slug: "languages/index", title: "한눈에 비교" },
       { slug: "languages/rust", title: "Rust 백엔드" },
+      { slug: "languages/node", title: "Node.js 백엔드" },
+      { slug: "languages/java", title: "Java 백엔드" },
       { slug: "languages/python", title: "Python AI 서비스" },
       { slug: "languages/react", title: "React 웹" },
+      { slug: "languages/next", title: "Next.js 웹" },
       { slug: "languages/swift", title: "Swift iOS 앱" },
       { slug: "languages/kotlin", title: "Kotlin Android 앱" },
     ],

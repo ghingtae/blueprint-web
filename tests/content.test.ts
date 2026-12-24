@@ -113,6 +113,12 @@ describe("찾은 낱말 표시", () => {
   });
 });
 
+describe("찾은 결과의 수", () => {
+  it("흔한 낱말로 찾아도 12개까지만 나온다", async () => {
+    expect(await handbook.search("다")).toHaveLength(12);
+  });
+});
+
 describe("차례의 이름", () => {
   it.each(CONTENTS.flatMap((group) => group.pages))("$title 로 찾으면 그 글이 맨 앞에 나온다", async ({ slug, title }) => {
     const hits = await handbook.search(title);
