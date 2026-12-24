@@ -4,8 +4,11 @@ import type { Language } from "@/architecture/domain/structure";
 
 export const LANGUAGE_NAMES: Record<Language, string> = {
   rust: "Rust",
+  node: "Node.js",
+  java: "Java",
   python: "Python",
   react: "React",
+  next: "Next.js",
   swift: "Swift",
   kotlin: "Kotlin",
 };

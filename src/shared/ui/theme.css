@@ -1791,12 +1791,15 @@ th {
   }
 
   .languages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     width: 100%;
+    padding: 1px 0 0 1px;
   }
 
   .languages button {
-    flex: auto;
     min-height: 2.75rem;
+    margin: -1px 0 0 -1px;
     padding: 0.4rem 0.3rem;
     font: 400 15px var(--sans);
   }
